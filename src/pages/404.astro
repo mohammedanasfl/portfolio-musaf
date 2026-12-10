@@ -1,0 +1,54 @@
+---
+import { url } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import SheetRule from '../components/SheetRule.astro';
+---
+
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="nf wrap">
+    <SheetRule />
+    <div class="nf-body">
+      <p class="nf-code spec">404</p>
+      <h1 class="nf-title">This sheet isn’t in the set</h1>
+      <p class="nf-text">The page you followed doesn’t exist, or it has moved.</p>
+      <a class="nf-link" href={url('/')}>Go to the homepage</a>
+    </div>
+    <SheetRule />
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-top: calc(var(--nav-h) + 48px);
+    padding-bottom: 48px;
+  }
+
+  .nf-body {
+    display: grid;
+    gap: 20px;
+    padding-block: clamp(64px, 12vw, 160px);
+  }
+
+  .nf-code {
+    color: var(--cyanotype);
+    font-weight: 700;
+  }
+
+  .nf-title {
+    max-width: 14ch;
+    font-size: var(--step-5);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .nf-text {
+    color: var(--graphite);
+  }
+
+  .nf-link {
+    justify-self: start;
+    font-weight: 600;
+  }
+</style>

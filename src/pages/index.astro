@@ -1,0 +1,42 @@
+---
+import { url } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import WorkStack from '../components/WorkStack.astro';
+import OtherProjects from '../components/OtherProjects.astro';
+import Process from '../components/Process.astro';
+import Drawings from '../components/Drawings.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../data/site';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  email: `mailto:${site.email}`,
+  telephone: site.phoneHref.replace('tel:', ''),
+  url: new URL(url('/'), Astro.site).href,
+  sameAs: [site.linkedin],
+  address: { '@type': 'PostalAddress', addressLocality: 'Tenkasi', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Dr. M.G.R. University' },
+  worksFor: { '@type': 'Organization', name: 'Jamaliah Arkitects' },
+  knowsAbout: ['Architectural design', 'Revit', 'AutoCAD', 'SketchUp', '3D rendering', 'BIM'],
+};
+---
+
+<Base jsonLd={person}>
+  <Hero />
+  <WorkStack />
+  <OtherProjects />
+  <Process />
+  <Drawings />
+  <About />
+  <Contact />
+</Base>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox';
+  initLightbox();
+</script>

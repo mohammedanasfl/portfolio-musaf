@@ -1,0 +1,195 @@
+---
+/** Contact: his own headline, email first, and the PDF once it exists. */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import SheetRule from './SheetRule.astro';
+import { site } from '../data/site';
+
+// The download button appears only after the compressed PDF is placed in public/.
+const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
+---
+
+<section id="contact" class="contact wrap" aria-labelledby="contact-title" data-contact>
+  <SheetRule />
+  <div class="contact-body">
+    <h2 id="contact-title" class="contact-title">
+      <span class="ct-line" data-ct-line>Let’s</span>
+      <span class="ct-line" data-ct-line>collaborate</span>
+    </h2>
+
+    <div class="contact-email">
+      <a class="email-link" href={`mailto:${site.email}`} data-ct-email>{site.email}</a>
+      <button class="copy-btn" type="button" data-copy={site.email}>Copy email</button>
+      <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+    </div>
+
+    <dl class="contact-rows" data-ct-rows>
+      <div>
+        <dt class="spec">Phone</dt>
+        <dd><a href={site.phoneHref}>{site.phone}</a></dd>
+      </div>
+      <div>
+        <dt class="spec">LinkedIn</dt>
+        <dd><a href={site.linkedin} rel="noopener">Mohammed Musaruf on LinkedIn</a></dd>
+      </div>
+      <div>
+        <dt class="spec">Based in</dt>
+        <dd>{site.city}</dd>
+      </div>
+    </dl>
+
+    {
+      hasPdf && (
+        <a class="pdf-btn" href={site.portfolioPdf} download="Mohammed-Musabbab-Portfolio-2026.pdf">
+          Download portfolio (PDF)
+        </a>
+      )
+    }
+  </div>
+  <SheetRule />
+</section>
+
+<script>
+  import { initContact } from '../scripts/contact';
+  initContact();
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        btn.textContent = 'Email copied';
+        if (status) status.textContent = 'Email address copied to clipboard';
+      } catch {
+        btn.textContent = 'Select the address to copy it';
+      }
+      setTimeout(() => {
+        btn.textContent = 'Copy email';
+        if (status) status.textContent = '';
+      }, 2400);
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    margin-top: clamp(120px, 14vw, 200px);
+  }
+
+  .contact-body {
+    display: grid;
+    gap: 32px;
+    padding-block: clamp(48px, 7vw, 96px);
+  }
+
+  /* Width and weight come from --w / --wg per line, so the headline can be built up like a massing study. */
+  .contact-title {
+    font-size: var(--display);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+
+  .contact-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  .ct-line {
+    display: block;
+    font-stretch: calc(var(--w, 125) * 1%);
+    font-weight: var(--wg, 800);
+    white-space: nowrap;
+  }
+
+  .email-link {
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 650;
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    /* Underline as a drawn rule: --u from 0 to 1 */
+    background: linear-gradient(currentColor, currentColor) 0 100% / calc(var(--u, 1) * 100%) 2px no-repeat;
+    padding-bottom: 0.08em;
+  }
+
+  .copy-btn,
+  .pdf-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: var(--film);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover,
+  .pdf-btn:hover {
+    background: var(--ink);
+    color: var(--film);
+  }
+
+  .pdf-btn {
+    justify-self: start;
+    background: var(--cyanotype);
+    border-color: var(--cyanotype);
+    color: var(--film);
+  }
+
+  .copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .contact-rows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 24px;
+    max-width: 960px;
+    margin: 0;
+  }
+
+  .contact-rows > div {
+    position: relative;
+    padding-top: 8px;
+  }
+
+  .contact-rows > div::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--hairline);
+    background: var(--graphite);
+    transform: scaleX(var(--draw, 1));
+    transform-origin: 0 50%;
+  }
+
+  .contact-rows dt {
+    color: var(--graphite);
+  }
+
+  .contact-rows dd {
+    margin: 2px 0 0;
+  }
+
+  @media (max-width: 767px) {
+    .contact-title {
+      font-size: 12.8vw;
+    }
+
+    .contact-rows {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

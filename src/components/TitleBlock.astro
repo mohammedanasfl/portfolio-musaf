@@ -1,0 +1,106 @@
+---
+/**
+ * A drawing-sheet title block: the project name and its facts as a table.
+ * Used on the hero, the work sheets and project pages, so facts never become
+ * dot-separated meta strings.
+ */
+interface Row {
+  label: string;
+  value: string;
+  /** Optional hook so scripts can update a value live (the hero stage). */
+  key?: string;
+}
+interface Props {
+  title: string;
+  subtitle?: string;
+  rows: Row[];
+  class?: string;
+  headingLevel?: 'h2' | 'h3' | 'p';
+}
+const { title, subtitle, rows, class: className, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<div class:list={['title-block', className]}>
+  <div class="tb-head">
+    <Heading class="tb-title">{title}</Heading>
+    {subtitle && <p class="tb-subtitle">{subtitle}</p>}
+  </div>
+  <dl class="tb-rows">
+    {
+      rows.map((row) => (
+        <div class="tb-row">
+          <dt class="spec">{row.label}</dt>
+          <dd class="spec" data-tb={row.key}>{row.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <slot />
+</div>
+
+<style>
+  .title-block {
+    width: min(100%, 340px);
+    background: var(--film);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+  }
+
+  .tb-head {
+    padding: 12px 14px 10px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .tb-title {
+    font-size: var(--step-1);
+    font-stretch: 112%;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .tb-subtitle {
+    margin-top: 2px;
+    font-size: var(--step--1);
+    color: var(--graphite);
+  }
+
+  .tb-rows {
+    margin: 0;
+  }
+
+  .tb-row {
+    display: grid;
+    grid-template-columns: 7.5em 1fr;
+    border-bottom: var(--hairline) solid var(--concrete);
+  }
+
+  .tb-row:last-child {
+    border-bottom: 0;
+  }
+
+  .tb-row dt,
+  .tb-row dd {
+    margin: 0;
+    padding: 6px 14px;
+  }
+
+  .tb-row dt {
+    color: var(--graphite);
+    border-right: var(--hairline) solid var(--concrete);
+  }
+
+  .title-block :global(.tb-action) {
+    display: block;
+    padding: 12px 14px;
+    border-top: 1.5px solid var(--ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .title-block :global(.tb-action:hover) {
+    background: var(--ink);
+    color: var(--film);
+  }
+</style>

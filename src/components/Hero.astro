@@ -1,0 +1,558 @@
+---
+import { url } from '../lib/url';
+/**
+ * Hero: a short film of how he works, scrubbed by scroll.
+ * A sketch sheet → the precise drawing → a study model → the finished house, ending on his name.
+ * Frames live in /public/hero (d = 16:9, m = square for tall screens), drawn to a canvas.
+ * The film sits under "drafting film" fades top and bottom, so the nav and type read in ink.
+ * Without motion it is a still: his name, then the finished house (the film's first frame).
+ */
+import { site } from '../data/site';
+import { HERO_CHAPTERS } from '../data/hero';
+
+const last = '000'; // the finished house: the film now runs from it back to the drawing
+const [lead, ...rest] = site.intro.split('. ');
+const description = rest.join('. ');
+---
+
+<section class="hero" data-hero aria-labelledby="hero-name">
+  <div class="hero-pin" data-hero-pin>
+    <div class="hero-film" aria-hidden="true">
+      <canvas data-hero-canvas></canvas>
+    </div>
+
+    <picture class="hero-still">
+      <source media="(orientation: portrait)" srcset={url(`/hero/m/${last}.webp`)} />
+      <img
+        src={url(`/hero/d/${last}.webp`)}
+        srcset={`${url(`/hero/d/${last}.webp`)} 1280w, ${url(`/hero/h/${last}.webp`)} 1920w`}
+        sizes="100vw"
+        alt="A white house of looping concrete ribbons and round timber-lined openings, among palm trees at sunset."
+        width="1280"
+        height="720"
+        loading="lazy"
+      />
+    </picture>
+
+    <ol class="hero-chapters" aria-label="How a house is drawn">
+      {
+        HERO_CHAPTERS.map((c, i) => (
+          <li class="chapter" data-chapter>
+            <span class="chapter-step spec">
+              <span class="chapter-num">{i + 1}</span> {c.step}
+            </span>
+            <span class="chapter-line">{c.line}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="hero-progress" aria-hidden="true">
+      <p class="hero-cue spec" data-hero-cue>Scroll to watch</p>
+      <div class="ticks">
+        {HERO_CHAPTERS.map(() => <span class="tick"><span data-tick></span></span>)}
+      </div>
+    </div>
+
+    <div class="hero-title" data-hero-title>
+      <h1 id="hero-name" class="hero-name">
+        <span class="name-mask"><span class="name-line" data-name-line>Mohammed</span></span>{' '}
+        <span class="name-mask"><span class="name-line" data-name-line>Musabbab</span></span>
+      </h1>
+      <div class="hero-meta" data-hero-meta>
+        <p class="meta-role spec">
+          {site.role}<br />{site.city}
+        </p>
+        <p class="meta-text">{description || lead}</p>
+        <a class="meta-link" href="#work">See selected work</a>
+      </div>
+    </div>
+
+    <div class="hero-load" data-hero-load aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<script>
+  import { initHero } from '../scripts/hero';
+  initHero();
+</script>
+
+<style>
+  /* ---------- Shared type ---------- */
+  .hero-name {
+    font-family: var(--font-name);
+    font-size: clamp(3.25rem, 10.5vw, 11rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .name-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+
+  .name-line {
+    display: block;
+  }
+
+  .hero-meta {
+    /* A soft paper halo keeps the small text readable over the photo without washing it out. */
+    text-shadow:
+      0 0 2px rgb(237 232 221 / 0.9),
+      0 0 14px rgb(237 232 221 / 0.85);
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr) auto;
+    gap: 12px 32px;
+    align-items: end;
+    max-width: 62rem;
+    margin-top: clamp(16px, 2.5vh, 28px);
+    position: relative;
+    padding-top: 14px;
+  }
+
+  /* The rule above the details draws in from the left with them. */
+  .hero-meta::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--hairline);
+    background: var(--ink);
+    transform: scaleX(var(--meta-rule, 1));
+    transform-origin: left;
+  }
+
+  .meta-role {
+    color: var(--graphite);
+  }
+
+  .meta-text {
+    max-width: 34ch;
+    font-size: var(--step-0);
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .meta-link {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .hero-meta {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Still: no JS, reduced motion ---------- */
+  .hero {
+    position: relative;
+  }
+
+  .hero-pin {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: calc(var(--nav-h) + 28px) var(--margin) 20px;
+  }
+
+  .hero-film,
+  .hero-progress,
+  .hero-load,
+  .hero-chapters {
+    display: none;
+  }
+
+  .hero-still {
+    order: 2;
+  }
+
+  .hero-still img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .hero-title {
+    order: 1;
+  }
+
+  /* ---------- Motion: one pinned film ---------- */
+  :global(html[data-motion='full']) .hero-pin {
+    /* Same left/right edge as the nav's content, which is centred within --max. */
+    --edge: max(var(--margin), calc((100% - var(--max)) / 2 + var(--margin)));
+    position: relative;
+    display: block;
+    height: 100svh;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  :global(html[data-motion='full']) .hero-still {
+    display: none;
+  }
+
+  :global(html[data-motion='full']) .hero-film {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .hero-film canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+
+  /* Chapter captions: one at a time, bottom left, set in ink on the fade. */
+  :global(html[data-motion='full']) .hero-chapters {
+    position: absolute;
+    left: var(--edge);
+    bottom: clamp(28px, 6vh, 64px);
+    z-index: 3;
+    display: block;
+    width: min(36rem, calc(100% - 2 * var(--margin)));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .chapter-step {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    color: var(--graphite);
+  }
+
+  .chapter-num {
+    color: var(--cyanotype);
+  }
+
+  /*
+   * No wash over the film. Small text sits in paper title blocks with an ink border, like the
+   * work sheets; only his name, set large on the final drawing, goes straight onto the picture.
+   */
+  :global(html[data-motion='full']) .chapter,
+  :global(html[data-motion='full']) .hero-progress,
+  :global(html[data-motion='full']) .hero-meta {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    text-shadow: none;
+  }
+
+  :global(html[data-motion='full']) .chapter {
+    padding: 14px 18px 16px;
+  }
+
+  :global(html[data-motion='full']) .hero-progress {
+    padding: 10px 14px 12px;
+  }
+
+  :global(html[data-motion='full']) .hero-meta {
+    padding: 14px 18px;
+  }
+
+  :global(html[data-motion='full']) .hero-meta::before {
+    display: none;
+  }
+
+  .chapter-line {
+    max-width: 22ch;
+    font-family: var(--font-name);
+    font-size: clamp(1.6rem, 2.8vw, 2.75rem);
+    font-weight: 350;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* Where you are in the film: four drafting ticks that fill, bottom right. */
+  :global(html[data-motion='full']) .hero-progress {
+    position: absolute;
+    right: var(--edge);
+    bottom: clamp(28px, 6vh, 64px);
+    z-index: 3;
+    display: grid;
+    gap: 10px;
+    justify-items: end;
+  }
+
+  .hero-cue {
+    color: var(--graphite);
+  }
+
+  .ticks {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tick {
+    width: 36px;
+    height: 2px;
+    background: rgb(0 0 0 / 0.18);
+  }
+
+  .tick span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* End: his name in ink on the deeper fade. */
+  :global(html[data-motion='full']) .hero-title {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: clamp(28px, 6vh, 64px);
+    z-index: 4;
+    visibility: hidden;
+  }
+
+  /* Loading: a thin line under the nav that fills as frames arrive. */
+  :global(html[data-motion='full']) .hero-load {
+    position: absolute;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: block;
+    height: 2px;
+    transition: opacity 0.6s;
+  }
+
+  .hero-load span {
+    display: block;
+    height: 100%;
+    background: var(--cyanotype);
+    transform: scaleX(var(--loaded, 0));
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .hero-load[data-done] {
+    opacity: 0;
+  }
+
+  /*
+   * Portrait screens: the film is a full-width frame under the nav that fades into the paper,
+   * with the captions and his name on the paper below (matches the square frames used there).
+   */
+  @media (orientation: portrait) and (min-width: 768px) {
+    /*
+     * Tablets upright: the film and its caption are one group, centred in the space under the nav,
+     * so a tall phone never leaves a band of empty paper between them.
+     */
+    :global(html[data-motion='full']) .hero-pin {
+      --film-h: min(118vw, 62svh);
+      --cap-h: 8.5rem; /* caption block: step label and up to three lines */
+      --overlap: 2.5rem; /* the caption sits on the film's faded foot */
+      --stage-top: calc(
+        var(--nav-h) + max(8px, (100svh - var(--nav-h) - var(--film-h) + var(--overlap) - var(--cap-h)) / 2)
+      );
+    }
+
+    :global(html[data-motion='full']) .hero-film {
+      inset: var(--stage-top) 0 auto;
+      height: var(--film-h);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 74%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 74%, transparent);
+    }
+
+    :global(html[data-motion='full']) .hero-chapters {
+      top: calc(var(--stage-top) + var(--film-h) - var(--overlap));
+      bottom: auto;
+    }
+
+    :global(html[data-motion='full']) .chapter {
+      top: 0;
+      bottom: auto;
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    :global(html[data-motion='full']) .hero-progress {
+      top: calc(var(--nav-h) + 16px);
+      bottom: auto;
+    }
+
+    .hero-cue {
+      display: none;
+    }
+
+    .tick {
+      width: 22px;
+    }
+
+  }
+
+  /*
+   * ---------- Phones held upright: full screen ----------
+   * The film fills the whole screen under the clear nav. The words sit in a paper title block
+   * at the foot, drawn like the work sheets (ink border, step on the left, ticks on the right),
+   * so they read without any wash over the picture. At the end the block becomes his name.
+   */
+  /*
+   * Phone portrait: the film fills the screen and the words live in a title strip ruled across
+   * the bottom edge, like the title block of a drawing sheet. A cell on the left holds the stage
+   * number; at the end the strip grows into his name and details.
+   */
+  @media (max-width: 767px) and (orientation: portrait) {
+    :global(html[data-motion='full']) .hero-pin {
+      --strip-h: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+      --cell: 4rem;
+      --pad: 14px;
+    }
+
+    /* The film fills the space between the nav and the strip rather than running under them:
+       a shorter box means the cover fit crops less, so more of each frame shows (about 60% of
+       its width on a 390px phone, up from 46%). */
+    /* Zoomed out a further 15%: about 70% of each frame's width shows. The frame no longer
+       fills the box top to bottom, so its top and bottom edges fade into the paper. The mask
+       stops follow the drawing offset in hero.ts (45% of the spare height above the frame). */
+    :global(html[data-motion='full']) .hero-film {
+      --film-zoom: 0.85;
+      top: var(--nav-h);
+      bottom: var(--strip-h);
+      left: 0;
+      right: 0;
+      width: auto;
+      height: auto;
+      --fade: linear-gradient(
+        to bottom,
+        transparent 6.75%,
+        #000 15%,
+        #000 84%,
+        transparent 91.75%
+      );
+      -webkit-mask-image: var(--fade);
+      mask-image: var(--fade);
+    }
+
+    /* The strip, edge to edge, with the number cell's rule drawn once so it stays put while
+       the stages cross-fade. */
+    :global(html[data-motion='full']) .hero-chapters {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: var(--strip-h);
+      background: var(--paper);
+      border-top: 1.5px solid var(--ink);
+    }
+
+    :global(html[data-motion='full']) .hero-chapters::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--cell);
+      border-left: 1px solid var(--ink);
+    }
+
+    :global(html[data-motion='full']) .chapter {
+      inset: 0;
+      align-content: start;
+      gap: 6px;
+      padding: 12px var(--pad) 0 calc(var(--cell) + var(--pad));
+      background: none;
+      border: 0;
+    }
+
+    .chapter-num {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--cell);
+      height: calc(var(--strip-h) - env(safe-area-inset-bottom, 0px));
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      font-weight: 500;
+      font-stretch: 112%;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .chapter-line {
+      max-width: none;
+      font-size: clamp(1.25rem, 5.6vw, 1.6rem);
+      line-height: 1.2;
+    }
+
+    /* Ticks in the strip's top-right corner, level with the stage name */
+    :global(html[data-motion='full']) .hero-progress {
+      top: auto;
+      bottom: calc(var(--strip-h) - 12px - 14px);
+      right: var(--pad);
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+
+    /* The end: the strip grows to hold his name and details (fades in with them). */
+    :global(html[data-motion='full']) .hero-title {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px var(--pad) calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+      background: rgb(237 232 221 / var(--card, 1));
+      border-top: 1.5px solid rgb(0 0 0 / var(--card, 1));
+    }
+
+    .hero-name {
+      font-size: clamp(2.5rem, 11.5vw, 3.75rem);
+      text-shadow: none;
+    }
+
+    :global(html[data-motion='full']) .hero-meta {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'text text'
+        'role link';
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding: 12px 0 0;
+      background: none;
+      border: 0;
+    }
+
+    :global(html[data-motion='full']) .hero-meta::before {
+      display: block;
+    }
+
+    .meta-text {
+      grid-area: text;
+    }
+
+    .meta-role {
+      grid-area: role;
+    }
+
+    .meta-link {
+      grid-area: link;
+      align-self: end;
+    }
+  }
+</style>

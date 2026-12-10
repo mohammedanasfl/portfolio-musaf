@@ -1,0 +1,338 @@
+---
+/**
+ * Process: how a facade gets drawn. On desktop (900px+) with motion it pans sideways
+ * while pinned: the claim, his pin-up wall of hand sketches, then the five steps.
+ * Without motion or on phones it is a normal vertical section.
+ */
+import { Image } from 'astro:assets';
+import wireframe from '../assets/about/wireframe.jpg';
+import arunPlan from '../assets/projects/arun-residence/plan.jpg';
+import arunRender from '../assets/projects/arun-residence/exterior.jpg';
+import ahamedModel from '../assets/projects/mrs-ahamed-residence/model.jpg';
+
+const sketchFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/sketches/*.jpg', { eager: true });
+const sketches = Object.values(sketchFiles).map((m) => m.default);
+// Pin-up wall: slight rotations and depths, set by hand so it doesn't look random.
+const pins = [
+  { r: -2.5, d: 0.9 },
+  { r: 1.8, d: 1.25 },
+  { r: -1, d: 1.05 },
+  { r: 2.6, d: 0.8 },
+  { r: -3, d: 1.2 },
+  { r: 1.2, d: 0.95 },
+  { r: -1.6, d: 1.3 },
+  { r: 2.2, d: 0.85 },
+];
+
+const steps = [
+  { title: 'Sketch', tool: 'Pencil and ink', text: 'Freehand studies of curvature, voids, overhangs and street massing.', img: sketches[4], invert: false },
+  { title: 'Massing', tool: 'SketchUp', text: 'The chosen form built as a wireframe volume to test proportion.', img: wireframe, invert: true },
+  { title: 'Plans', tool: 'AutoCAD', text: 'Levels, grids and areas worked out against the site.', img: arunPlan, invert: false },
+  { title: 'BIM', tool: 'Revit', text: 'A coordinated model and the drawing sheets a contractor builds from.', img: ahamedModel, invert: false },
+  { title: 'Render', tool: 'Lumion, Enscape, D5', text: 'Materials and light, to show the client the finished building.', img: arunRender, invert: false },
+];
+---
+
+<div id="process" class="process-anchor">
+<section class="process" aria-labelledby="process-title" data-process>
+  <div class="process-track" data-process-track>
+    <div class="panel-claim">
+      <h2 id="process-title" class="claim-title">How a facade gets drawn</h2>
+      <p class="claim-number" aria-hidden="true">100+</p>
+      <p class="claim-text">
+        At least 100 freehand studies for every site, before any software. Sketching is the fastest, most honest way to
+        test sculptural proportion, deep shadow lines and structural balance.
+      </p>
+    </div>
+
+    <div class="panel-wall" aria-label="Hand sketches">
+      <ul class="wall">
+        {
+          sketches.map((src, i) => (
+            <li class="pin" style={`--r: ${pins[i % pins.length].r}deg`} data-depth={pins[i % pins.length].d}>
+              <Image src={src} alt={`Pencil massing study ${i + 1}`} widths={[400, src.width]} sizes="(min-width: 768px) 22vw, 45vw" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="wall-note">
+        Pencil and ink let me judge solid-to-void ratios, solar shading and the entry straight away. The chosen study is
+        checked for structure before it goes into 3D and CAD.
+      </p>
+    </div>
+
+    <div class="panel-steps">
+      <ol class="steps">
+        <li class="steps-line" aria-hidden="true"><span data-steps-line></span></li>
+        {
+          steps.map((s, i) => (
+            <li class="step">
+              <div class:list={['step-img', s.invert && 'step-img-invert']}>
+                <Image src={s.img} alt="" widths={[360, 640]} sizes="(min-width: 768px) 18vw, 40vw" />
+              </div>
+              <p class="step-num spec">{i + 1}</p>
+              <h3 class="step-title">{s.title}</h3>
+              <p class="step-tool spec">{s.tool}</p>
+              <p class="step-text">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+  import { initProcess } from '../scripts/process';
+  initProcess();
+</script>
+
+<style>
+  /* The id sits on this wrapper: pinning moves the section, the wrapper stays put. */
+  .process-anchor {
+    margin-top: clamp(120px, 14vw, 200px);
+  }
+
+  /* Pinned: the section starts at the very top and leaves room for the nav itself. */
+  @media screen {
+    :global(html[data-motion='full']) .process-anchor {
+      scroll-margin-top: 0;
+    }
+  }
+
+  .process {
+    padding-inline: var(--margin);
+  }
+
+  .process-track {
+    display: grid;
+    gap: clamp(64px, 8vw, 120px);
+    max-width: var(--max);
+    margin-inline: auto;
+  }
+
+  .claim-title {
+    font-size: var(--step-4);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    max-width: 12ch;
+  }
+
+  .claim-number {
+    margin-top: 24px;
+    font-size: clamp(6rem, 18vw, 16rem);
+    font-stretch: 62%;
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--cyanotype);
+  }
+
+  .claim-text {
+    max-width: 38ch;
+    margin-top: 24px;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pin {
+    padding: 8px 8px 22px;
+    background: #fff;
+    box-shadow: 0 1px 0 var(--concrete), 0 10px 24px -14px rgb(0 0 0 / 0.35);
+    rotate: var(--r); /* separate from transform, which GSAP uses for drift */
+  }
+
+  .pin :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08);
+  }
+
+  .wall-note {
+    max-width: 44ch;
+    margin-top: 32px;
+    color: var(--graphite);
+  }
+
+  .steps {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps-line {
+    display: none;
+  }
+
+  .step-img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+  }
+
+  .step-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .step-img-invert :global(img) {
+    filter: invert(1);
+  }
+
+  .step-num {
+    margin-top: 16px;
+    color: var(--cyanotype);
+    font-weight: 700;
+  }
+
+  .step-title {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+  }
+
+  .step-tool {
+    color: var(--graphite);
+  }
+
+  .step-text {
+    max-width: 28ch;
+    margin-top: 8px;
+    font-size: var(--step--1);
+  }
+
+  /* ---------- With motion: one long horizontal sheet (phone sizes below) ---------- */
+  @media screen {
+    :global(html[data-motion='full']) .process {
+      height: 100svh;
+      padding: calc(var(--nav-h) + 32px) 0 40px;
+      overflow: hidden;
+    }
+
+    :global(html[data-motion='full']) .process-track {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(80px, 8vw, 160px);
+      width: max-content;
+      max-width: none;
+      height: 100%;
+      margin: 0;
+      padding-inline: var(--margin);
+    }
+
+    :global(html[data-motion='full']) .panel-claim {
+      width: min(40vw, 560px);
+      align-self: center;
+    }
+
+    :global(html[data-motion='full']) .panel-wall {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    :global(html[data-motion='full']) .wall {
+      grid-template-columns: repeat(4, 19vw);
+      gap: 28px 36px;
+    }
+
+    :global(html[data-motion='full']) .pin:nth-child(even) {
+      margin-top: 6vh;
+    }
+
+    :global(html[data-motion='full']) .panel-steps {
+      display: flex;
+      align-items: center;
+      padding-right: 6vw;
+    }
+
+    :global(html[data-motion='full']) .steps {
+      grid-template-columns: repeat(5, 17vw);
+      gap: 40px;
+      padding-top: 28px;
+    }
+
+    :global(html[data-motion='full']) .steps-line {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--concrete);
+    }
+
+    :global(html[data-motion='full']) .steps-line span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+    }
+  }
+
+  /* Phones and small tablets: the same pan, with panels sized to the screen. */
+  @media (max-width: 899px) {
+    :global(html[data-motion='full']) .process {
+      padding: calc(var(--nav-h) + 20px) 0 24px;
+    }
+
+    :global(html[data-motion='full']) .process-track {
+      gap: 56px;
+    }
+
+    :global(html[data-motion='full']) .panel-claim {
+      width: min(82vw, 520px);
+    }
+
+    :global(html[data-motion='full']) .wall {
+      grid-template-columns: repeat(4, min(44vw, 300px));
+      gap: 16px 20px;
+    }
+
+    :global(html[data-motion='full']) .pin:nth-child(even) {
+      margin-top: 3vh;
+    }
+
+    :global(html[data-motion='full']) .wall-note {
+      max-width: min(80vw, 44ch);
+      margin-top: 20px;
+    }
+
+    :global(html[data-motion='full']) .steps {
+      grid-template-columns: repeat(5, min(62vw, 300px));
+      gap: 28px;
+    }
+
+    :global(html[data-motion='full']) .step-text {
+      max-width: none;
+    }
+  }
+
+  /* ---------- Vertical layout widths ---------- */
+  @media (min-width: 768px) {
+    .wall {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .steps {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+  }
+</style>

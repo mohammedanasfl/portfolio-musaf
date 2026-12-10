@@ -1,0 +1,57 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="spec">© 2026 {site.name}</p>
+    <p class="spec credit">
+      Site by Anas, <a href="mailto:nanass21072001@gmail.com">nanass21072001@gmail.com</a>
+    </p>
+    <a class="spec" href="#main" data-to-top>Back to top</a>
+  </div>
+</footer>
+
+<script>
+  import { getLenis } from '../scripts/scroll';
+  document.querySelector('[data-to-top]')?.addEventListener('click', (e) => {
+    const lenis = getLenis();
+    if (!lenis) return;
+    e.preventDefault();
+    lenis.scrollTo(0, { duration: 1.4 });
+  });
+</script>
+
+<style>
+  .footer {
+    padding-block: 32px 40px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    color: var(--graphite);
+  }
+
+  /* The maker's mark: small and quiet, like a draughtsman's initials in a title block. */
+  .credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .credit a:hover {
+    color: var(--ink);
+  }
+
+  /* Phones: the credit takes its own line under the other two. */
+  @media (max-width: 479px) {
+    .credit {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+</style>

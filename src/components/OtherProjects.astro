@@ -1,0 +1,147 @@
+---
+/**
+ * Projects with a single render: one large, two small, each opening in the
+ * lightbox. No separate pages, since there is nothing more to show.
+ */
+import ZoomImage from './ZoomImage.astro';
+import TitleBlock from './TitleBlock.astro';
+import { getOthers } from '../lib/projects';
+
+const projects = await getOthers();
+---
+
+<section class="others wrap" aria-labelledby="others-title">
+  <div class="others-head">
+    <h2 id="others-title" class="others-title">Other projects</h2>
+    <p class="others-lede">Two more houses and a resort, shown as renders.</p>
+  </div>
+  <div class="others-grid" data-gallery>
+    {
+      projects.map((p, i) => (
+        <figure class:list={['other', i === 0 && 'other-lead']}>
+          <ZoomImage
+            src={p.data.cover.src}
+            alt={p.data.cover.alt}
+            sizes={i === 0 ? '(min-width: 768px) 58vw, 100vw' : '(min-width: 768px) 40vw, 100vw'}
+          />
+          <figcaption>
+            <TitleBlock
+              class="other-block"
+              title={p.data.title}
+              rows={[
+                { label: 'Location', value: p.data.location },
+                { label: 'Built area', value: p.data.builtArea },
+                { label: 'Year', value: String(p.data.year) },
+              ]}
+            />
+            <p class="other-summary">{p.data.summary}</p>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .others {
+    padding-top: clamp(96px, 12vw, 160px);
+  }
+
+  .others-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-bottom: 32px;
+    border-bottom: var(--rule) solid var(--ink);
+    margin-bottom: 32px;
+  }
+
+  .others-title {
+    font-size: var(--step-4);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .others-lede {
+    color: var(--graphite);
+  }
+
+  .others-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 32px 24px;
+  }
+
+  .other {
+    margin: 0;
+    grid-column: 8 / -1;
+  }
+
+  .other-lead {
+    grid-column: 1 / span 7;
+    grid-row: span 2;
+  }
+
+  .other :global(.zoom) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .other-lead :global(.zoom) {
+    aspect-ratio: 4 / 3;
+  }
+
+  figcaption {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px 24px;
+    align-items: start;
+    margin-top: 14px;
+  }
+
+  figcaption :global(.other-block) {
+    width: 280px;
+  }
+
+  .other-summary {
+    max-width: 32ch;
+    font-size: var(--step--1);
+    color: var(--graphite);
+  }
+
+  .other:not(.other-lead) .other-summary {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    figcaption {
+      grid-template-columns: 1fr;
+    }
+
+    figcaption :global(.other-block) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .other,
+    .other-lead {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    figcaption {
+      grid-template-columns: 1fr;
+    }
+
+    figcaption :global(.other-block) {
+      width: 100%;
+    }
+
+    .others-title {
+      font-size: var(--step-3);
+    }
+  }
+</style>

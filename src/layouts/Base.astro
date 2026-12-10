@@ -1,0 +1,80 @@
+---
+import { url } from '../lib/url';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Cursor from '../components/Cursor.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { motionHeadScript } from '../scripts/motion';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import defaultShare from '../assets/projects/arun-residence/exterior.jpg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Picture used when the page is shared (cropped to 1.91:1). */
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** Structured data for search engines, added as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  image = defaultShare,
+  imageAlt = 'Arun Residence, a house with white concrete ribbons and circular windows, designed by ' + site.name,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+// 1.91:1 crop at up to 1200 px wide (narrow sources aren't upscaled).
+const shareW = Math.min(1200, image.width);
+const shareH = Math.round((shareW * 630) / 1200);
+const share = await getImage({ src: image, width: shareW, height: shareH, fit: 'cover', format: 'jpg', quality: 80 });
+const shareUrl = new URL(share.src, Astro.site);
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#ede8dd" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content={shareUrl} />
+    <meta property="og:image:width" content={String(shareW)} />
+    <meta property="og:image:height" content={String(shareH)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="author" content={site.name} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline set:html={motionHeadScript} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <Cursor />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/scroll';
+    </script>
+  </body>
+</html>

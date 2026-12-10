@@ -1,0 +1,36 @@
+:root {
+  /* Palette: a drawing sheet on warm paper. The beige is the hero film's sketch paper, lightened. */
+  --film: #ede8dd;        /* paper, page background (was a cool drafting-film grey) */
+  --paper: var(--film);   /* nav and hero fades */
+  --paper-line: var(--concrete); /* rule under the nav */
+  --ink: #000000;         /* headings, primary text: ink over pencil */
+  --graphite: #4a4a46;    /* secondary text and rules: pencil */
+  --cyanotype: #0a3a75;   /* sampled from his blueprint plans */
+  --nonphoto: #9dbbe3;    /* non-photo blue grid */
+  --concrete: #d4ccbc;    /* borders, image placeholders: warm, to sit on the paper */
+
+  /* Type: one family, Archivo, with width carrying the hierarchy */
+  --font: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  /* His name only (hero and wordmark): a Futura-like geometric, set light. */
+  --font-name: 'Jost Variable', 'Jost', Futura, 'Century Gothic', sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.333rem;
+  --step-2: 1.777rem;
+  --step-3: 2.369rem;
+  --step-4: 3.157rem;
+  --step-5: 4.209rem;
+  --display: clamp(3.5rem, 11vw, 12.5rem);
+  --measure: 62ch;
+
+  /* Layout */
+  --margin: clamp(20px, 4vw, 56px);
+  --max: 1440px;
+  --grid: 48px;
+  --rule: 3px;
+  --hairline: 1px;
+  --nav-h: 64px;
+
+  --ease-draft: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,137 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jost';
+@import 'lenis/dist/lenis.css';
+@import './tokens.css';
+
+@view-transition {
+  navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  /* Nothing may widen the page: on phones that zooms everything out and leaves a blank strip. */
+  overflow-x: clip;
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-stretch: 100%;
+  color: var(--ink);
+  background-color: var(--film);
+  /* Drafting paper: minor and major grid in non-photo blue */
+  background-image:
+    linear-gradient(to right, rgb(157 187 227 / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(157 187 227 / 0.45) 1px, transparent 1px),
+    linear-gradient(to right, rgb(157 187 227 / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(157 187 227 / 0.22) 1px, transparent 1px);
+  background-size:
+    calc(var(--grid) * 4) calc(var(--grid) * 4),
+    calc(var(--grid) * 4) calc(var(--grid) * 4),
+    var(--grid) var(--grid),
+    var(--grid) var(--grid);
+  background-position: center top;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cyanotype);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--cyanotype);
+  color: var(--film);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--film);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Condensed technical lettering for specs: no monospace needed */
+.spec {
+  font-size: var(--step--1);
+  font-stretch: 75%;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+/* Jumps to /#section land below the fixed nav, including the browser's own fragment scroll. */
+[id] {
+  scroll-margin-top: var(--nav-h);
+}

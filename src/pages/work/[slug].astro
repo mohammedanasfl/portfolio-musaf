@@ -1,0 +1,453 @@
+---
+import { url } from '../../lib/url';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SheetRule from '../../components/SheetRule.astro';
+import TitleBlock from '../../components/TitleBlock.astro';
+import ZoomImage from '../../components/ZoomImage.astro';
+import { site } from '../../data/site';
+import { getFeatured, factRows, coverTransition, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getFeatured();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project: p, next } = Astro.props;
+const d = p.data;
+const coverWidths = (w: number) => [800, 1400, 2000, w].filter((x) => x <= w);
+
+// The drawing set, in the order he works: a real sequence, so it is numbered.
+const drawings = [
+  d.sketch && { key: 'sketch', label: 'Sketch', ...d.sketch },
+  d.plan && { key: 'plan', label: 'Plan', ...d.plan },
+  d.model && { key: 'model', label: 'Model', ...d.model },
+  { key: 'render', label: 'Render', ...d.cover },
+].filter((x): x is NonNullable<typeof x> => Boolean(x));
+---
+
+<Base
+  title={d.title}
+  description={`${d.title}, ${d.location}. ${d.summary}`}
+  image={d.cover.src}
+  imageAlt={d.cover.alt}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: d.title,
+    description: d.summary,
+    dateCreated: String(d.year),
+    locationCreated: { '@type': 'Place', name: d.location },
+    creator: { '@type': 'Person', name: site.name, url: new URL(url('/'), Astro.site).href },
+  }}
+>
+  <article class="project">
+    <header class="p-head">
+      <div class="wrap">
+        <SheetRule />
+        <div class="p-title-row">
+          <h1 class="p-title">{d.title}</h1>
+          <p class="p-summary">{d.summary}</p>
+        </div>
+        <div class="p-hero">
+          <Image
+            class="p-hero-img"
+            src={d.cover.src}
+            alt={d.cover.alt}
+            widths={coverWidths(d.cover.src.width)}
+            format="avif"
+            sizes="(min-width: 1440px) 1328px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            style={`view-transition-name: ${coverTransition(p)}`}
+          />
+          <TitleBlock class="p-block" title={d.title} headingLevel="p" rows={factRows(p)} />
+        </div>
+        <SheetRule />
+      </div>
+    </header>
+
+    {
+      d.concept && (
+        <section class="p-section wrap p-concept" aria-labelledby="concept-title">
+          <h2 id="concept-title" class="p-h2">
+            Concept
+          </h2>
+          <p class="p-text">{d.concept}</p>
+          {d.areas.length > 0 && <TitleBlock class="p-areas" title="Floor areas" headingLevel="p" rows={d.areas} />}
+        </section>
+      )
+    }
+
+    <section class="p-section wrap p-drawings" aria-labelledby="drawings-title">
+      <div class="p-drawings-head">
+        <h2 id="drawings-title" class="p-h2">From sketch to render</h2>
+        <div class="seg" role="tablist" aria-label="Drawing set" data-tabs>
+          {
+            drawings.map((dr, i) => (
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                id={`tab-${dr.key}`}
+                aria-controls={`panel-${dr.key}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                <span class="seg-num">{i + 1}</span> {dr.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="p-drawing-frame" data-gallery>
+        {
+          drawings.map((dr, i) => (
+            <div class="panel" role="tabpanel" id={`panel-${dr.key}`} aria-labelledby={`tab-${dr.key}`} hidden={i !== 0}>
+              <ZoomImage class="panel-img" src={dr.src} alt={dr.alt} sizes="(min-width: 1440px) 1328px, 100vw" />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      d.form && (
+        <section class="p-section wrap p-form" aria-labelledby="form-title">
+          <h2 id="form-title" class="p-h2">
+            Form and materiality
+          </h2>
+          <p class="p-text">{d.form}</p>
+          {d.exteriors.length > 0 && (
+            <div class="p-ext" data-gallery>
+              {d.exteriors.map((img) => (
+                <ZoomImage src={img.src} alt={img.alt} sizes="(min-width: 768px) 50vw, 100vw" />
+              ))}
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    {
+      d.interiors.length > 0 && (
+        <section class="p-section wrap p-interiors" aria-labelledby="interiors-title">
+          <h2 id="interiors-title" class="p-h2">
+            Interiors
+          </h2>
+          {d.interior && <p class="p-text">{d.interior}</p>}
+          <div class="p-int-grid" data-gallery>
+            {d.interiors.map((img) => (
+              <ZoomImage src={img.src} alt={img.alt} sizes="(min-width: 768px) 50vw, 100vw" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="p-next" aria-label="Next project">
+      <a class="p-next-link" href={url(`/work/${next.id}/`)} data-cursor="Next">
+        <span class="wrap p-next-text">
+          <span class="p-next-label">Next project</span>
+          <span class="p-next-title">{next.data.title}</span>
+        </span>
+        <span class="p-next-peek">
+          <Image
+            src={next.data.cover.src}
+            alt=""
+            widths={coverWidths(next.data.cover.src.width)}
+            format="avif"
+            sizes="100vw"
+            style={`view-transition-name: ${coverTransition(next)}`}
+          />
+        </span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<script>
+  import { initLightbox } from '../../scripts/lightbox';
+  import { initTabs } from '../../scripts/tabs';
+  initLightbox();
+  initTabs();
+</script>
+
+<style>
+  .p-head {
+    padding-top: calc(var(--nav-h) + 14px);
+  }
+
+  .p-head .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .p-title-row {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+    padding-block: clamp(32px, 5vw, 64px) clamp(20px, 3vw, 32px);
+  }
+
+  .p-title {
+    grid-column: 1 / span 8;
+    font-size: clamp(2.75rem, 7vw, 7rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  .p-summary {
+    grid-column: 9 / -1;
+    max-width: 36ch;
+    color: var(--graphite);
+  }
+
+  .p-hero {
+    position: relative;
+    margin-bottom: 10px;
+    background: var(--concrete);
+  }
+
+  .p-hero :global(.p-hero-img) {
+    width: 100%;
+    max-height: 80svh;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .p-hero :global(.p-block) {
+    position: absolute;
+    right: clamp(12px, 2vw, 24px);
+    bottom: clamp(12px, 2vw, 24px);
+  }
+
+  /* Below desktop the title block sits under the render instead of covering it. */
+  @media (max-width: 1023px) {
+    .p-hero :global(.p-block) {
+      position: static;
+      width: 100%;
+      border-top: 0;
+    }
+  }
+
+  .p-section {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px 24px;
+    padding-block: clamp(64px, 9vw, 128px) 0;
+  }
+
+  .p-h2 {
+    grid-column: 1 / span 3;
+    font-size: var(--step-2);
+  }
+
+  .p-text {
+    grid-column: 4 / span 6;
+    max-width: var(--measure);
+    font-size: var(--step-0);
+  }
+
+  .p-concept .p-text {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .p-concept :global(.p-areas) {
+    grid-column: 10 / -1;
+    justify-self: end;
+    align-self: start;
+  }
+
+  /* Drawing set */
+  .p-drawings-head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+  }
+
+  .seg-btn {
+    padding: 10px 18px;
+    background: var(--film);
+    border: 0;
+    border-right: 1.5px solid var(--ink);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .seg-btn:last-child {
+    border-right: 0;
+  }
+
+  .seg-btn[aria-selected='true'] {
+    background: var(--ink);
+    color: var(--film);
+  }
+
+  .seg-btn:hover:not([aria-selected='true']) {
+    background: var(--concrete);
+  }
+
+  .seg-num {
+    font-stretch: 75%;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  .p-drawing-frame {
+    grid-column: 1 / -1;
+    border: 1.5px solid var(--ink);
+    background: var(--film);
+  }
+
+  .panel {
+    aspect-ratio: 16 / 9;
+    max-height: 78svh;
+    width: 100%;
+  }
+
+  .panel:not([hidden]) {
+    animation: panel-in 0.4s var(--ease-out);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .panel :global(.panel-img) {
+    height: 100%;
+    background: transparent;
+  }
+
+  .panel :global(.panel-img img) {
+    object-fit: contain;
+  }
+
+  /* Form and interiors */
+  .p-ext,
+  .p-int-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .p-ext :global(.zoom),
+  .p-int-grid :global(.zoom) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .p-ext:has(> :only-child) {
+    grid-template-columns: minmax(0, 8fr) 4fr;
+  }
+
+  /* Next project */
+  .p-next {
+    margin-top: clamp(96px, 12vw, 180px);
+    border-top: var(--rule) solid var(--ink);
+  }
+
+  .p-next-link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .p-next-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 28px;
+  }
+
+  .p-next-label {
+    font-size: var(--step--1);
+    color: var(--graphite);
+  }
+
+  .p-next-title {
+    font-size: clamp(2.25rem, 6vw, 5.5rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .p-next-link:hover .p-next-title {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.12em;
+  }
+
+  .p-next-peek {
+    display: block;
+    height: 42svh;
+    overflow: hidden;
+  }
+
+  .p-next-peek :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  @media (max-width: 767px) {
+    .p-title,
+    .p-summary,
+    .p-h2,
+    .p-text,
+    .p-concept :global(.p-areas) {
+      grid-column: 1 / -1;
+    }
+
+    .p-concept :global(.p-areas) {
+      justify-self: stretch;
+      width: 100%;
+    }
+
+    .p-hero :global(.p-hero-img) {
+      aspect-ratio: 4 / 3;
+    }
+
+    .p-ext,
+    .p-int-grid,
+    .p-ext:has(> :only-child) {
+      grid-template-columns: 1fr;
+    }
+
+    .seg {
+      width: 100%;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding-inline: 8px;
+    }
+  }
+</style>

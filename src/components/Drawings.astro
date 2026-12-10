@@ -1,0 +1,207 @@
+---
+/**
+ * Working drawings: his Revit sheets on a blueprint field.
+ * site.drawingsMode decides what ships:
+ *  - 'blur': only pre-blurred low-res copies are built, so the real sheets never
+ *    leave this folder (blurring in CSS would still publish the original).
+ *  - 'show': the originals, zoomable in the lightbox. Needs the files copied from
+ *    /private-drawings into src/assets/drawings/full (see the README there).
+ *  - 'hide': nothing.
+ */
+import { Image } from 'astro:assets';
+import ZoomImage from './ZoomImage.astro';
+import { site } from '../data/site';
+
+const sheets = [
+  { key: 'site-plan', label: 'Site plan' },
+  { key: 'level-plan', label: 'Level plan' },
+  { key: 'elevation', label: 'Elevations' },
+  { key: 'kitchen', label: 'Kitchen drawings' },
+  { key: 'roofing-details', label: 'Roofing details' },
+  { key: 'window-details', label: 'Window details' },
+];
+
+// Anything Vite can see gets published, even unused. So the originals live in
+// /private-drawings and are copied into assets/drawings/full only to publish them.
+const full = import.meta.glob<{ default: ImageMetadata }>('../assets/drawings/full/*.jpg', { eager: true });
+const blurred = import.meta.glob<{ default: ImageMetadata }>('../assets/drawings/blurred/*.jpg', { eager: true });
+const hasFull = sheets.every((s) => full[`../assets/drawings/full/${s.key}.jpg`]);
+const blur = site.drawingsMode === 'blur' || !hasFull;
+
+const items =
+  site.drawingsMode === 'hide'
+    ? []
+    : sheets.map((s) => ({
+        ...s,
+        src: (blur ? blurred[`../assets/drawings/blurred/${s.key}.jpg`] : full[`../assets/drawings/full/${s.key}.jpg`])
+          .default,
+      }));
+---
+
+{
+  site.drawingsMode !== 'hide' && (
+    <section id="drawings" class="drawings" aria-labelledby="drawings-title" data-drawings>
+      <div class="wrap">
+        <div class="drawings-head">
+          <h2 id="drawings-title" class="drawings-title">
+            <span class="title-mask"><span class="title-inner" data-dr-title>Working drawings</span></span>
+          </h2>
+          <p class="drawings-text" data-dr-text>
+            CAD and BIM documentation for live projects at Jamaliah Arkitects: site plans, level plans, kitchen, roof and
+            window details, drawn to 1:75 and 1:125 in Revit.
+            {blur && ' These sheets belong to clients of the practice, so they are shown blurred.'}
+          </p>
+        </div>
+        <ul class="sheets" data-gallery>
+          {items.map((it) => (
+            <li class="drawing" data-dr-sheet>
+              <span class="plot-head" data-dr-head aria-hidden="true" />
+              {blur ? (
+                <div class="drawing-blur">
+                  <Image src={it.src} alt="" widths={[it.src.width]} sizes="(min-width: 768px) 30vw, 100vw" />
+                  <span class="stamp">Confidential</span>
+                </div>
+              ) : (
+                <ZoomImage src={it.src} alt={`Revit sheet: ${it.label}`} sizes="(min-width: 768px) 30vw, 100vw" />
+              )}
+              <p class="drawing-label">{it.label}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { initDrawings } from '../scripts/drawings';
+  initDrawings();
+</script>
+
+<style>
+  .drawings {
+    margin-top: clamp(120px, 14vw, 200px);
+    padding-block: clamp(72px, 9vw, 128px);
+    color: var(--film);
+    background-color: var(--cyanotype);
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+  }
+
+  .drawings-head {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+
+  .drawings-title {
+    grid-column: 1 / span 6;
+    font-size: var(--step-4);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .drawings-text {
+    grid-column: 7 / -1;
+    max-width: 48ch;
+    color: rgb(237 232 221 / 0.8);
+  }
+
+  .sheets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .drawing {
+    position: relative;
+  }
+
+  /* The plotter head: a bright line that runs down each sheet as it prints (motion only). */
+  .plot-head {
+    position: absolute;
+    z-index: 2;
+    left: -6px;
+    right: -6px;
+    top: 0;
+    height: 2px;
+    background: var(--film);
+    box-shadow: 0 0 12px 2px rgb(157 187 227 / 0.9);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .title-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+
+  .title-inner {
+    display: block;
+  }
+
+  .drawing :global(.zoom),
+  .drawing-blur {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #fff;
+    border: 1.5px solid var(--film);
+  }
+
+  .drawing :global(.zoom img),
+  .drawing-blur :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 6px 14px;
+    border: 2px solid var(--cyanotype);
+    color: var(--cyanotype);
+    background: rgb(255 255 255 / 0.85);
+    font-size: var(--step--1);
+    font-weight: 700;
+    font-stretch: 112%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+  }
+
+  .drawing-label {
+    margin-top: 10px;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .drawings :global(:focus-visible) {
+    outline-color: var(--film);
+  }
+
+  @media (max-width: 767px) {
+    .drawings-title,
+    .drawings-text {
+      grid-column: 1 / -1;
+    }
+
+    .drawings-title {
+      font-size: var(--step-3);
+    }
+
+    .sheets {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 12px;
+    }
+  }
+</style>

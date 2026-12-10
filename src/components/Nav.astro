@@ -1,0 +1,154 @@
+---
+import { url } from '../lib/url';
+import { site, nav } from '../data/site';
+
+---
+
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a class="nav-mark" href={url('/')} data-nav-mark>{site.name}</a>
+    <button class="nav-toggle spec" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
+      Menu
+    </button>
+    <nav id="nav-links" class="nav-links" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const header = document.querySelector<HTMLElement>('[data-nav]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+    header?.toggleAttribute('data-open', open);
+  });
+  header?.querySelectorAll('.nav-links a').forEach((link) =>
+    link.addEventListener('click', () => {
+      if (toggle?.getAttribute('aria-expanded') === 'true') toggle.click();
+    }),
+  );
+  // Escape closes the open menu and returns focus to the button.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
+    toggle.click();
+    toggle.focus();
+  });
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--nav-h);
+    background-color: var(--paper);
+    border-bottom: var(--hairline) solid var(--paper-line);
+    transition:
+      background-color 0.45s var(--ease-out),
+      border-color 0.45s var(--ease-out);
+  }
+
+  /* The drafting-film fade used while the hero film plays; hidden otherwise. */
+  /* Homepage: clear while the hero film plays, so the film runs to the top edge. */
+  :global(html[data-motion='full']) .nav[data-over-film]:not([data-open]) {
+    background-color: rgb(237 232 221 / 0);
+    border-bottom-color: transparent;
+    /* No fill, just a soft paper halo so the links stay readable over trees and sky. */
+    text-shadow:
+      0 0 1px rgb(237 232 221),
+      0 0 4px rgb(237 232 221 / 0.95),
+      0 0 10px rgb(237 232 221 / 0.9),
+      0 0 22px rgb(237 232 221 / 0.8);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+
+  .nav-mark {
+    font-family: var(--font-name);
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: opacity 0.3s;
+  }
+
+
+  .nav-links ul {
+    display: flex;
+    gap: clamp(16px, 2.5vw, 36px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: var(--step--1);
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .nav-links a:hover {
+    text-decoration: underline;
+  }
+
+  .nav-toggle {
+    display: none;
+    padding: 6px 12px;
+    background: none;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .nav-toggle {
+      display: block;
+    }
+
+    .nav-links {
+      position: fixed;
+      inset: var(--nav-h) 0 auto;
+      display: none;
+      padding: 8px var(--margin) 24px;
+      background: var(--paper);
+      border-bottom: var(--rule) solid var(--ink);
+    }
+
+    .nav[data-open] .nav-links {
+      display: block;
+    }
+
+    .nav-links ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 12px 0;
+      font-size: var(--step-2);
+      font-stretch: 112%;
+      font-weight: 700;
+      border-bottom: var(--hairline) solid var(--concrete);
+    }
+  }
+</style>

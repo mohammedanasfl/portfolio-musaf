@@ -1,0 +1,65 @@
+---
+/**
+ * An aperture that follows the pointer only over elements marked
+ * data-cursor="Label" (the work sheets). Everywhere else the normal cursor stays.
+ */
+---
+
+<div class="aperture" data-aperture aria-hidden="true">
+  <div class="aperture-disc"><span data-aperture-label>View</span></div>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { motionEnabled } from '../scripts/motion';
+
+  const el = document.querySelector<HTMLElement>('[data-aperture]');
+  const label = document.querySelector<HTMLElement>('[data-aperture-label]');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (el && label && finePointer && motionEnabled()) {
+    const x = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+    window.addEventListener('pointermove', (e) => {
+      x(e.clientX);
+      y(e.clientY);
+      const target = (e.target as Element).closest<HTMLElement>('[data-cursor]');
+      if (target) label.textContent = target.dataset.cursor || 'View';
+      el.toggleAttribute('data-active', Boolean(target));
+    });
+    document.documentElement.addEventListener('pointerleave', () => el.removeAttribute('data-active'));
+  }
+</script>
+
+<style>
+  .aperture {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .aperture-disc {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin: -48px 0 0 -48px;
+    border-radius: 50%;
+    background: var(--film);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-size: var(--step--1);
+    font-weight: 650;
+    transform: scale(0);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .aperture[data-active] .aperture-disc {
+    transform: scale(1);
+  }
+</style>

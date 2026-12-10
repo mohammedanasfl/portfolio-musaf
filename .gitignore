@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Confidential originals: never commit or deploy
+private-drawings/
+
+# Google Flow working files (frames, raw clips)
+flow-kit/
+
+# Untouched images from before the sparkle-mark removal
+originals/
+
+# Local Claude Code settings
+.claude/settings.local.json

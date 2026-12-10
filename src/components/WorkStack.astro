@@ -1,0 +1,253 @@
+---
+import { url } from '../lib/url';
+/**
+ * Selected work: one drawing sheet per project. Each sheet sticks under the nav,
+ * so the next one is laid over it like drawings on a desk.
+ */
+import { Image } from 'astro:assets';
+import SheetRule from './SheetRule.astro';
+import TitleBlock from './TitleBlock.astro';
+import { getFeatured, factRows, coverTransition } from '../lib/projects';
+
+const projects = await getFeatured();
+---
+
+<section id="work" class="work" aria-labelledby="work-title">
+  <div class="wrap work-intro">
+    <h2 id="work-title" class="work-title">Selected work</h2>
+    <p class="work-lede">
+      Five projects from 2026: three houses, a marriage hall and an urban infill. Each began as a hand sketch and was
+      carried through to plans, a model and renders.
+    </p>
+  </div>
+
+  <div class="stack">
+    {
+      projects.map((p, i) => (
+        <>
+        {/* Sticky elements can't be measured reliably; this marker sits where the sheet starts. */}
+        <div class="sheet-marker" data-sheet-marker aria-hidden="true" />
+        <article class="sheet" data-sheet aria-labelledby={`sheet-${p.id}`}>
+          <div class="sheet-inner" data-sheet-inner>
+            <SheetRule />
+            <div class="sheet-body">
+              <a class="sheet-image" href={url(`/work/${p.id}/`)} tabindex="-1" aria-hidden="true" data-cursor="View">
+                <Image
+                  src={p.data.cover.src}
+                  alt=""
+                  widths={[800, 1400, 2000, p.data.cover.src.width].filter((w) => w <= p.data.cover.src.width)}
+                  sizes="100vw"
+                  format="avif"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  style={`view-transition-name: ${coverTransition(p)}`}
+                />
+              </a>
+              <p class="sheet-summary">{p.data.summary}</p>
+              <TitleBlock class="sheet-block" title={p.data.title} rows={factRows(p)}>
+                <a class="tb-action" href={url(`/work/${p.id}/`)} id={`sheet-${p.id}`}>
+                  View project<span class="visually-hidden">: {p.data.title}</span>
+                </a>
+              </TitleBlock>
+            </div>
+            <SheetRule />
+            <div class="sheet-shade" data-sheet-shade aria-hidden="true" />
+          </div>
+        </article>
+        </>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { initWorkStack } from '../scripts/work';
+  initWorkStack();
+</script>
+
+<style>
+  .work {
+    padding-top: clamp(96px, 14vw, 180px);
+  }
+
+  .work-intro {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    align-items: end;
+    padding-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  .work-title {
+    grid-column: 1 / span 7;
+    font-size: var(--step-5);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .work-lede {
+    grid-column: 8 / -1;
+    max-width: 40ch;
+    color: var(--graphite);
+  }
+
+  .sheet {
+    padding-inline: var(--margin);
+    background: var(--film);
+  }
+
+  .sheet-marker {
+    height: 0;
+  }
+
+  .sheet:not(:nth-child(2)) {
+    margin-top: 48px;
+  }
+
+  .sheet-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: var(--max);
+    margin-inline: auto;
+    background: var(--film);
+    transform-origin: 50% 0;
+  }
+
+  .sheet-body {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+
+  .sheet-image {
+    display: block;
+    overflow: hidden;
+    background: var(--concrete);
+  }
+
+  .sheet-image :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .sheet-summary {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+
+  .sheet-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Motion: sticky sheets laid over each other (phones too) */
+  @media screen {
+    :global(html[data-motion='full']) .sheet {
+      position: sticky;
+      top: var(--nav-h);
+      height: calc(100svh - var(--nav-h));
+      padding-block: 14px;
+    }
+
+    :global(html[data-motion='full']) .sheet {
+      margin-top: 0;
+    }
+
+    :global(html[data-motion='full']) .sheet-inner {
+      height: 100%;
+    }
+
+    :global(html[data-motion='full']) .sheet-body {
+      flex: 1;
+      min-height: 0;
+      display: block;
+    }
+
+    :global(html[data-motion='full']) .sheet-image {
+      position: absolute;
+      inset: 0;
+    }
+
+    :global(html[data-motion='full']) .sheet-image :global(img) {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    :global(html[data-motion='full']) .sheet-summary {
+      position: absolute;
+      left: clamp(12px, 2vw, 24px);
+      bottom: clamp(12px, 2vw, 24px);
+      max-width: 30ch;
+      padding: 12px 14px;
+      background: var(--film);
+      border: 1.5px solid var(--ink);
+      font-size: var(--step-0);
+    }
+
+    :global(html[data-motion='full']) .sheet-body :global(.sheet-block) {
+      position: absolute;
+      right: clamp(12px, 2vw, 24px);
+      bottom: clamp(12px, 2vw, 24px);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    :global(html[data-motion='full']) .sheet-summary {
+      display: none;
+    }
+  }
+
+  /* Phones: the title block runs across the foot of the image. */
+  @media (max-width: 767px) {
+    :global(html[data-motion='full']) .sheet {
+      padding-block: 10px;
+    }
+
+    :global(html[data-motion='full']) .sheet-body :global(.sheet-block) {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+    }
+
+    /* Keep the image the star: type, location and year here; areas are on the project page. */
+    :global(html[data-motion='full']) .sheet-body :global(.sheet-block .tb-row:nth-child(3)),
+    :global(html[data-motion='full']) .sheet-body :global(.sheet-block .tb-row:nth-child(4)) {
+      display: none;
+    }
+  }
+
+  /* Still layout: image, then summary and title block side by side */
+  @media (min-width: 768px) {
+    :global(html:not([data-motion='full'])) .sheet-body {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+
+    :global(html:not([data-motion='full'])) .sheet-image {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .work-title,
+    .work-lede {
+      grid-column: 1 / -1;
+    }
+
+    .work-title {
+      font-size: var(--step-4);
+    }
+
+    .sheet-body :global(.sheet-block) {
+      width: 100%;
+    }
+  }
+</style>
