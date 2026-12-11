@@ -42,14 +42,14 @@ const Heading = headingLevel;
 <style>
   .title-block {
     width: min(100%, 340px);
-    background: var(--film);
-    border: 1.5px solid var(--ink);
-    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
   }
 
   .tb-head {
     padding: 12px 14px 10px;
-    border-bottom: 1.5px solid var(--ink);
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .tb-title {
@@ -63,7 +63,7 @@ const Heading = headingLevel;
   .tb-subtitle {
     margin-top: 2px;
     font-size: var(--step--1);
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .tb-rows {
@@ -73,7 +73,7 @@ const Heading = headingLevel;
   .tb-row {
     display: grid;
     grid-template-columns: 7.5em 1fr;
-    border-bottom: var(--hairline) solid var(--concrete);
+    border-bottom: var(--hairline) solid var(--line);
   }
 
   .tb-row:last-child {
@@ -87,20 +87,20 @@ const Heading = headingLevel;
   }
 
   .tb-row dt {
-    color: var(--graphite);
-    border-right: var(--hairline) solid var(--concrete);
+    color: var(--text-2);
+    border-right: var(--hairline) solid var(--line);
   }
 
   .title-block :global(.tb-action) {
     display: block;
     padding: 12px 14px;
-    border-top: 1.5px solid var(--ink);
+    border-top: 1px solid var(--line-strong);
     font-weight: 650;
     text-decoration: none;
   }
 
   .title-block :global(.tb-action:hover) {
-    background: var(--ink);
-    color: var(--film);
+    background: var(--text);
+    color: var(--bg);
   }
 </style>

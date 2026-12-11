@@ -82,8 +82,8 @@ const items =
   .drawings {
     margin-top: clamp(120px, 14vw, 200px);
     padding-block: clamp(72px, 9vw, 128px);
-    color: var(--film);
-    background-color: var(--cyanotype);
+    color: var(--text);
+    background-color: var(--blueprint);
     background-image:
       linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
       linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
@@ -102,14 +102,14 @@ const items =
     grid-column: 1 / span 6;
     font-size: var(--step-4);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     letter-spacing: -0.03em;
   }
 
   .drawings-text {
     grid-column: 7 / -1;
     max-width: 48ch;
-    color: rgb(237 232 221 / 0.8);
+    color: rgb(236 230 218 / 0.75);
   }
 
   .sheets {
@@ -133,8 +133,8 @@ const items =
     right: -6px;
     top: 0;
     height: 2px;
-    background: var(--film);
-    box-shadow: 0 0 12px 2px rgb(157 187 227 / 0.9);
+    background: var(--text);
+    box-shadow: 0 0 12px 2px rgb(157 187 227 / 0.9); /* the plotter's blue glow */
     opacity: 0;
     pointer-events: none;
   }
@@ -155,7 +155,7 @@ const items =
     aspect-ratio: 3 / 2;
     overflow: hidden;
     background: #fff;
-    border: 1.5px solid var(--film);
+    border: 1px solid var(--line-strong);
   }
 
   .drawing :global(.zoom img),
@@ -170,8 +170,8 @@ const items =
     top: 50%;
     left: 50%;
     padding: 6px 14px;
-    border: 2px solid var(--cyanotype);
-    color: var(--cyanotype);
+    border: 2px solid var(--blueprint);
+    color: var(--blueprint);
     background: rgb(255 255 255 / 0.85);
     font-size: var(--step--1);
     font-weight: 700;
@@ -186,7 +186,7 @@ const items =
   }
 
   .drawings :global(:focus-visible) {
-    outline-color: var(--film);
+    outline-color: var(--accent);
   }
 
   @media (max-width: 767px) {

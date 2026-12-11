@@ -99,7 +99,7 @@ const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
   .ct-line {
     display: block;
     font-stretch: calc(var(--w, 125) * 1%);
-    font-weight: var(--wg, 800);
+    font-weight: var(--wg, 650);
     white-space: nowrap;
   }
 
@@ -119,9 +119,9 @@ const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
   .pdf-btn {
     display: inline-block;
     padding: 10px 18px;
-    background: var(--film);
-    border: 1.5px solid var(--ink);
-    color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--text);
+    color: var(--text);
     font: inherit;
     font-size: var(--step--1);
     font-weight: 600;
@@ -131,15 +131,15 @@ const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
 
   .copy-btn:hover,
   .pdf-btn:hover {
-    background: var(--ink);
-    color: var(--film);
+    background: var(--text);
+    color: var(--bg);
   }
 
   .pdf-btn {
     justify-self: start;
-    background: var(--cyanotype);
-    border-color: var(--cyanotype);
-    color: var(--film);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
   }
 
   .copy-status {
@@ -170,13 +170,13 @@ const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
     right: 0;
     top: 0;
     height: var(--hairline);
-    background: var(--graphite);
+    background: var(--text-2);
     transform: scaleX(var(--draw, 1));
     transform-origin: 0 50%;
   }
 
   .contact-rows dt {
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .contact-rows dd {

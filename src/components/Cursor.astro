@@ -50,13 +50,22 @@
     height: 96px;
     margin: -48px 0 0 -48px;
     border-radius: 50%;
-    background: var(--film);
-    border: 1.5px solid var(--ink);
-    color: var(--ink);
+    /* Liquid glass, like the hero captions */
+    background: var(--glass-solid);
+    border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text);
     font-size: var(--step--1);
     font-weight: 650;
     transform: scale(0);
     transition: transform 0.35s var(--ease-out);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .aperture-disc {
+      background: var(--glass);
+    }
   }
 
   .aperture[data-active] .aperture-disc {

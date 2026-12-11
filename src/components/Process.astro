@@ -115,7 +115,7 @@ const steps = [
   .claim-title {
     font-size: var(--step-4);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     letter-spacing: -0.03em;
     max-width: 12ch;
   }
@@ -127,7 +127,7 @@ const steps = [
     font-weight: 300;
     line-height: 0.85;
     letter-spacing: -0.04em;
-    color: var(--cyanotype);
+    color: var(--accent);
   }
 
   .claim-text {
@@ -149,7 +149,7 @@ const steps = [
   .pin {
     padding: 8px 8px 22px;
     background: #fff;
-    box-shadow: 0 1px 0 var(--concrete), 0 10px 24px -14px rgb(0 0 0 / 0.35);
+    box-shadow: 0 1px 0 var(--line), 0 14px 28px -12px rgb(0 0 0 / 0.7); /* pinned prints on a dark wall */
     rotate: var(--r); /* separate from transform, which GSAP uses for drift */
   }
 
@@ -163,7 +163,7 @@ const steps = [
   .wall-note {
     max-width: 44ch;
     margin-top: 32px;
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .steps {
@@ -182,7 +182,7 @@ const steps = [
   .step-img {
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--line-strong);
     background: #fff;
   }
 
@@ -198,7 +198,7 @@ const steps = [
 
   .step-num {
     margin-top: 16px;
-    color: var(--cyanotype);
+    color: var(--accent);
     font-weight: 700;
   }
 
@@ -208,7 +208,7 @@ const steps = [
   }
 
   .step-tool {
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .step-text {
@@ -275,13 +275,13 @@ const steps = [
       left: 0;
       right: 0;
       height: 2px;
-      background: var(--concrete);
+      background: var(--line);
     }
 
     :global(html[data-motion='full']) .steps-line span {
       display: block;
       height: 100%;
-      background: var(--ink);
+      background: var(--text);
       transform-origin: 0 50%;
       transform: scaleX(0);
     }

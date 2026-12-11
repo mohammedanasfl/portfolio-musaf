@@ -1,5 +1,5 @@
 ---
-/** The thick sheet border from his PDF: a rule with short end ticks. */
+/** A section rule: a thin plaster line. (Was the PDF's thick sheet border with end ticks.) */
 interface Props {
   class?: string;
 }
@@ -12,26 +12,7 @@ const { class: className } = Astro.props;
   .sheet-rule {
     position: relative;
     height: var(--rule);
-    background: var(--ink);
+    background: var(--line-strong);
     transform-origin: 50% 50%;
-  }
-
-  .sheet-rule::before,
-  .sheet-rule::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 2px;
-    height: 16px;
-    background: var(--ink);
-    transform: translateY(-50%);
-  }
-
-  .sheet-rule::before {
-    left: 0;
-  }
-
-  .sheet-rule::after {
-    right: 0;
   }
 </style>

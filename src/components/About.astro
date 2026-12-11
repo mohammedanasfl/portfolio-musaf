@@ -129,8 +129,8 @@ const software = [
     align-self: start;
     position: sticky;
     top: calc(var(--nav-h) + 24px);
-    border: 1.5px solid var(--ink);
-    background: var(--concrete);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
     overflow: hidden; /* the portrait zooms inside its frame; never let it widen the page */
   }
 
@@ -148,7 +148,7 @@ const software = [
   .about-title {
     font-size: var(--step-4);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     letter-spacing: -0.03em;
     margin-bottom: 24px;
   }
@@ -162,7 +162,7 @@ const software = [
   .about-bio-2 {
     max-width: var(--measure);
     margin-top: 16px;
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .about-h3 {
@@ -182,7 +182,7 @@ const software = [
     right: 0;
     bottom: 0;
     height: 1.5px;
-    background: var(--ink);
+    background: var(--text);
     transform: scaleX(var(--draw, 1));
     transform-origin: 0 50%;
   }
@@ -190,7 +190,7 @@ const software = [
   .skills li::after,
   .software > div::after {
     height: var(--hairline);
-    background: var(--concrete);
+    background: var(--line);
   }
 
   /* Timeline: a vertical pencil line with a tick at each entry */
@@ -209,7 +209,7 @@ const software = [
     top: 0;
     bottom: 0;
     width: 1.5px;
-    background: var(--graphite);
+    background: var(--text-2);
     transform: scaleY(var(--draw, 1));
     transform-origin: 50% 0;
   }
@@ -229,7 +229,7 @@ const software = [
     top: 0.7em;
     width: 12px;
     height: 1.5px;
-    background: var(--ink);
+    background: var(--text);
     transform: scaleX(var(--tick, 1));
     transform-origin: 0 50%;
   }
@@ -240,7 +240,7 @@ const software = [
 
   .tl-when {
     padding-top: 0.15em;
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .tl-role {
@@ -248,7 +248,7 @@ const software = [
   }
 
   .tl-where {
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .tl-points {
@@ -289,7 +289,7 @@ const software = [
   }
 
   .software dt {
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .software dd {

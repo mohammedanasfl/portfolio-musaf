@@ -2,15 +2,28 @@ import { url } from '../lib/url';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motionEnabled } from './motion';
-import { HERO_FRAMES, HERO_CHAPTERS, HERO_TIMING } from '../data/hero';
+import { heroFilm } from '../data/hero';
+
+// Set once the screen shape is known (wide or tall film), in initHero.
+let HERO_FRAMES = 0;
+let HERO_TIMING: number[] = [];
+let HERO_KEYS: number[] = [0, 1 / 3, 2 / 3, 1];
+let HERO_SUBJECT: [number, number, number, number] = [0, 0, 1, 1];
+
+/** The clock beside his name: the time and light at each key still (minutes after midnight). */
+const CLOCK = [
+  { at: 7 * 60, label: 'Morning' },
+  { at: 17 * 60 + 40, label: 'Golden hour' },
+  { at: 18 * 60 + 35, label: 'Blue hour' },
+  { at: 20 * 60 + 15, label: 'Night' },
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Scroll progress (0–1 of the pinned hero): the film plays to FILM_END, then his name sets. */
-const FILM_END = 0.84;
-const NAME = { from: 0.82, to: 0.95 };
-/** Share of the film over which a chapter caption fades in or out. */
-const FADE = 0.035;
+/*
+ * Like the reel's "sunset scroll": his name stays put as the headline, and a short scroll turns the
+ * whole scene from morning to night (the film runs over the full pin, no captions in the way).
+ */
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
@@ -41,14 +54,13 @@ export function initHero(): void {
   const pin = q('[data-hero-pin]');
   const canvas = q<HTMLCanvasElement>('[data-hero-canvas]');
   const ctx = canvas.getContext('2d', { alpha: false })!;
-  const chapters = qa('[data-chapter]');
-  const chaptersBox = q('.hero-chapters');
   const title = q('[data-hero-title]');
   const nameLines = qa('[data-name-line]');
   const meta = q('[data-hero-meta]');
-  const cue = q('[data-hero-cue]');
-  const ticks = qa('[data-tick]');
-  const progress = q('.hero-progress');
+  const kicker = q('[data-hero-kicker]');
+  const clock = q('[data-hero-clock]');
+  const clockTime = q('[data-clock-time]');
+  const clockLabel = q('[data-clock-label]');
   const load = q('[data-hero-load]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
 
@@ -59,26 +71,32 @@ export function initHero(): void {
   let shown = -1; // frame position currently on the canvas
 
   // ---------- Frames ----------
-  // Portrait screens get the full-height square crop. Landscape screens get the full 1080p film
-  // when they have the pixels to show it (large or high-density), else the lighter 720p set.
+  // Upright screens (phones, tablets) get the 9:16 film. Landscape screens get the set that matches
+  // their pixels: 2560 for large and retina screens, 1080p, else 720p.
+  const SIZES = { x: [2560, 1440], h: [1920, 1080], d: [1280, 720], p: [1080, 1920] } as const;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const set = window.matchMedia('(orientation: portrait)').matches
-    ? 'm'
-    : window.innerWidth * DPR > 1500
-      ? 'h'
-      : 'd';
-  const [SW, SH] = set === 'h' ? [1920, 1080] : set === 'd' ? [1280, 720] : [1080, 1080];
+  const px = window.innerWidth * DPR;
+  const set: keyof typeof SIZES = window.matchMedia('(orientation: portrait)').matches
+    ? 'p'
+    : px > 2000
+      ? 'x'
+      : px > 1400
+        ? 'h'
+        : 'd';
+  const [SW, SH] = SIZES[set];
+  ({ frames: HERO_FRAMES, timing: HERO_TIMING, keys: HERO_KEYS, subject: HERO_SUBJECT } = heroFilm(set === 'p'));
   const src = (i: number) => url(`/hero/${set}/${String(i).padStart(3, '0')}.webp`);
 
-  // Every frame is kept compressed (about 50-100 KB). Only the frames around the playhead are kept
-  // decoded, decoded ahead of time off the main thread. Decoding all 169 would need over 1 GB, so
-  // the browser would throw them away and decode again mid-scroll: that was the stutter.
+  // Every frame is kept compressed. The frames around the playhead are kept decoded, ahead of time
+  // and off the main thread, as many as fit in about 300 MB (all 48 at 720p, about 20 at 2560), so a
+  // fast scroll never waits for a decode.
   type Frame = ImageBitmap | HTMLImageElement;
   const blobs: (Blob | null)[] = new Array(HERO_FRAMES).fill(null);
   const ready = new Map<number, Frame>();
   const decoding = new Set<number>();
-  const AHEAD = 20;
-  const BEHIND = 8;
+  const KEEP = Math.min(HERO_FRAMES, Math.floor(300e6 / (SW * SH * 4)));
+  const AHEAD = Math.ceil(KEEP * 0.6);
+  const BEHIND = KEEP - AHEAD;
   let posNow = 0;
 
   const decodeBlob = (blob: Blob): Promise<Frame> =>
@@ -100,7 +118,7 @@ export function initHero(): void {
   const pump = (): void => {
     const at = Math.round(posNow);
     for (const [k, f] of ready) {
-      if (k < at - BEHIND * 2 || k > at + AHEAD * 2) {
+      if (k < at - BEHIND - 2 || k > at + AHEAD + 2) {
         release(f);
         ready.delete(k);
       }
@@ -120,7 +138,7 @@ export function initHero(): void {
       decodeBlob(blobs[k]!)
         .then((f) => {
           const now = Math.round(posNow);
-          if (k < now - BEHIND * 2 || k > now + AHEAD * 2) release(f);
+          if (k < now - BEHIND - 2 || k > now + AHEAD + 2) release(f);
           else {
             ready.set(k, f);
             if (Math.abs(k - posNow) < 2 || shown < 0) needsDraw = true;
@@ -135,11 +153,11 @@ export function initHero(): void {
     }
   };
 
-  // Download order: a coarse pass (every 8th frame) so the whole film has something early,
+  // Download order: a coarse pass (every 4th frame) so the whole film has something early,
   // then whatever is nearest the playhead, looking ahead first.
   const requested = new Uint8Array(HERO_FRAMES);
   const pickNext = (): number => {
-    for (let i = 0; i < HERO_FRAMES; i += 8) if (!requested[i]) return i;
+    for (let i = 0; i < HERO_FRAMES; i += 4) if (!requested[i]) return i;
     if (!requested[HERO_FRAMES - 1]) return HERO_FRAMES - 1;
     const at = Math.round(posNow);
     for (let d = 0; d < HERO_FRAMES; d++) {
@@ -173,47 +191,83 @@ export function initHero(): void {
 
   /** Nearest decoded frame at or before i, and at or after i (within the decoded window). */
   const below = (i: number) => {
-    for (let k = i; k >= Math.max(0, i - AHEAD * 2); k--) if (ready.has(k)) return k;
+    for (let k = i; k >= Math.max(0, i - AHEAD - 2); k--) if (ready.has(k)) return k;
     return -1;
   };
   const above = (i: number) => {
-    for (let k = i; k <= Math.min(HERO_FRAMES - 1, i + AHEAD * 2); k++) if (ready.has(k)) return k;
+    for (let k = i; k <= Math.min(HERO_FRAMES - 1, i + AHEAD + 2); k++) if (ready.has(k)) return k;
     return -1;
   };
 
   // ---------- Canvas ----------
   let cw = 0;
   let ch = 0;
-  // Below 1 the frame is drawn smaller than a cover fit (phones show more of it); CSS sets it.
-  let zoom = 1;
-  let drawnZoom = 1;
+  // Where the frame goes on the canvas: its scale and top-left corner, in canvas pixels.
+  let place = { s: 1, x: 0, y: 0 };
+
+  /**
+   * Where the frame goes, in CSS pixels of a W x H canvas.
+   * Wide screens: a cover fit, a little above centre (the text sits over the foot).
+   * Upright screens: fit the house into the open picture between the nav and the title, centred
+   * on the house itself (it stands right of the frame's middle, so a centred crop cut its right
+   * side). The frame always spans the width; if it ends above the canvas foot, the strip under
+   * the title is filled with its mirror image (see paint), which the title's glass hides.
+   */
+  const frameBox = (W: number, H: number) => {
+    const cover = Math.max(W / SW, H / SH);
+    if (W >= H) return { s: cover, x: (W - SW * cover) / 2, y: (H - SH * cover) * 0.45 };
+    const [x0, y0, x1, y1] = HERO_SUBJECT;
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+    const top = navH;
+    const bottom = Math.min(H, title.getBoundingClientRect().top - canvas.getBoundingClientRect().top);
+    const free = Math.max(H * 0.3, bottom - top);
+    // The house fills about 86% of the width, with air above and below it in the open picture …
+    let s = Math.min((0.86 * W) / ((x1 - x0) * SW), (0.8 * free) / ((y1 - y0) * SH));
+    // … but the frame must span the width and reach well under the title, and never zoom far.
+    s = clamp(s, Math.max(W / SW, (bottom + 40) / SH), cover * 1.3);
+    const x = clamp(W / 2 - ((x0 + x1) / 2) * SW * s, W - SW * s, 0);
+    const y = clamp(top + free * 0.5 - ((y0 + y1) / 2) * SH * s, bottom + 40 - SH * s, 0);
+    return { s, x, y };
+  };
+
   const resize = () => {
-    zoom = parseFloat(getComputedStyle(canvas).getPropertyValue('--film-zoom')) || 1;
-    // Never draw more pixels than the frames hold: on a 2x screen the canvas matches the frame's
-    // own resolution and the browser scales it, which looks the same and costs a third of the work.
     const cssW = canvas.clientWidth;
     const cssH = canvas.clientHeight;
-    const native = 1 / (Math.max(cssW / SW, cssH / SH) * zoom);
-    const scale = Math.max(0.5, Math.min(DPR, native));
-    const w = Math.round(cssW * scale);
-    const h = Math.round(cssH * scale);
-    if (canvas.width !== w || canvas.height !== h || zoom !== drawnZoom) {
-      drawnZoom = zoom;
+    if (!cssW || !cssH) return;
+    const box = frameBox(cssW, cssH);
+    // Never draw more pixels than the frames hold: on a 2x screen the canvas matches the frame's
+    // own resolution and the browser scales it, which looks the same and costs a third of the work.
+    const k = Math.max(0.5, Math.min(DPR, 1 / box.s));
+    const w = Math.round(cssW * k);
+    const h = Math.round(cssH * k);
+    const next = { s: box.s * k, x: Math.round(box.x * k), y: Math.round(box.y * k) };
+    const moved = next.s !== place.s || next.x !== place.x || next.y !== place.y;
+    place = next;
+    const sized = canvas.width !== w || canvas.height !== h;
+    if (sized) {
       cw = canvas.width = w; // resizing clears the canvas …
       ch = canvas.height = h;
       ctx.imageSmoothingEnabled = true; // … and resets these
       ctx.imageSmoothingQuality = 'high';
-      if (shown >= 0) draw(shown); // … so redraw in the same frame, never show it blank
     }
+    if ((sized || moved) && shown >= 0) draw(shown); // … so redraw in the same frame, never blank
   };
 
-  /** Draw a frame to fill the canvas (object-fit: cover, times zoom), a little above centre. */
-  const cover = (f: Frame, alpha: number) => {
-    const s = Math.max(cw / SW, ch / SH) * zoom;
+  /** Paint a frame at its place; below its foot, if the canvas runs on, its mirror image. */
+  const paint = (f: Frame, alpha: number) => {
+    const { s, x, y } = place;
     const w = SW * s;
     const h = SH * s;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(f, (cw - w) / 2, (ch - h) * 0.45, w, h);
+    ctx.drawImage(f, x, y, w, h);
+    const foot = y + h;
+    const band = Math.ceil(ch - foot);
+    if (band > 0) {
+      const rows = Math.min(SH, band / s);
+      ctx.setTransform(1, 0, 0, -1, 0, 2 * foot);
+      ctx.drawImage(f, 0, SH - rows, SW, rows, x, foot - band, w, band);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
   };
 
   // Blend the nearest decoded frames either side of the exact position. If the playhead jumps
@@ -223,54 +277,47 @@ export function initHero(): void {
     const hi = above(Math.ceil(pos));
     if (lo < 0 && hi < 0) return false;
     if (lo < 0 || hi < 0 || lo === hi) {
-      cover(ready.get(lo < 0 ? hi : lo)!, 1);
+      paint(ready.get(lo < 0 ? hi : lo)!, 1);
     } else {
       const f = (pos - lo) / (hi - lo);
-      cover(ready.get(lo)!, 1);
-      if (f > 0.01) cover(ready.get(hi)!, f);
+      paint(ready.get(lo)!, 1);
+      if (f > 0.01) paint(ready.get(hi)!, f);
     }
     ctx.globalAlpha = 1;
     return true;
   };
 
   // ---------- Overlays ----------
-  const endTl = gsap
+  // His name rises once, as the first frame arrives (on phones its glass strip fills in behind it),
+  // then stays as the headline while the light changes.
+  const intro = gsap
     .timeline({ paused: true, defaults: { ease: 'none' } })
     .set(title, { visibility: 'visible' }, 0.001)
-    // Phones: the title block card fills in behind his name (unused elsewhere).
     .fromTo(title, { '--card': 0 }, { '--card': 1, duration: 0.3 }, 0)
-    .fromTo(chaptersBox, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 0)
-    .fromTo(progress, { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0)
-    .fromTo(nameLines, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: 'power3.out' }, 0.15)
-    .fromTo(meta, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 0.6)
-    .fromTo(meta, { '--meta-rule': 0 }, { '--meta-rule': 1, duration: 0.4 }, 0.6);
+    .fromTo(kicker, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' }, 0.05)
+    .fromTo(nameLines, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: 'power3.out' }, 0.1)
+    .fromTo(clock, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.5)
+    .fromTo(meta, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 0.45)
+    .fromTo(meta, { '--meta-rule': 0 }, { '--meta-rule': 1, duration: 0.4 }, 0.45);
 
-  const intro0 = { k: 0 }; // 0 → 1 once the first frame is up, so the first caption arrives with it
-
-  let lastP = -1;
-  let lastU = -1;
+  const intro0 = { k: 0 }; // 0 → 1 once the first frame is up
   let lastK = -1;
-  const overlays = (p: number, u: number) => {
-    // Skip style writes when nothing has moved: fewer style recalcs while scrolling.
-    if (p === lastP && u === lastU && intro0.k === lastK) return;
-    lastP = p;
-    lastU = u;
+  let lastTime = '';
+  let lastLabel = '';
+  const overlays = (u: number) => {
+    // The clock: time runs between the key stills; the light's name is the nearest still's.
+    let k = 0;
+    while (k < HERO_KEYS.length - 2 && u > HERO_KEYS[k + 1]) k++;
+    const f = clamp((u - HERO_KEYS[k]) / (HERO_KEYS[k + 1] - HERO_KEYS[k] || 1));
+    const mins = Math.round((CLOCK[k].at + f * (CLOCK[k + 1].at - CLOCK[k].at)) / 5) * 5;
+    const h24 = Math.floor(mins / 60) % 24;
+    const time = `${((h24 + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')} ${h24 < 12 ? 'am' : 'pm'}`;
+    const label = CLOCK[f < 0.5 ? k : k + 1].label;
+    if (time !== lastTime) clockTime.textContent = lastTime = time;
+    if (label !== lastLabel) clockLabel.textContent = lastLabel = label;
+    if (intro0.k === lastK) return;
     lastK = intro0.k;
-    chapters.forEach((el, k) => {
-      const c = HERO_CHAPTERS[k];
-      const fadeIn = k === 0 ? intro0.k : clamp((u - c.from) / FADE);
-      const fadeOut = k === chapters.length - 1 ? clamp((NAME.from - p) / 0.02) : clamp((c.to - u) / FADE);
-      const o = Math.min(fadeIn, fadeOut);
-      el.style.opacity = String(o);
-      el.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-      el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
-    });
-    cue.style.opacity = String(clamp(1 - p / 0.03) * intro0.k);
-    ticks.forEach((t, k) => {
-      const c = HERO_CHAPTERS[k];
-      t.style.transform = `scaleX(${clamp((u - c.from) / (c.to - c.from)).toFixed(3)})`;
-    });
-    endTl.progress(clamp((p - NAME.from) / (NAME.to - NAME.from)));
+    intro.progress(intro0.k);
   };
 
   // ---------- Loop ----------
@@ -278,12 +325,11 @@ export function initHero(): void {
   let current = 0; // eased progress actually shown
 
   const tick = () => {
-    // Lenis already smooths wheel input; this light ease evens out touch flings and frame gaps.
-    // Same feel at 60 Hz and 120 Hz: the ease is scaled by the time since the last frame.
-    current += (target - current) * (1 - Math.pow(0.7, gsap.ticker.deltaRatio(60)));
-    if (Math.abs(target - current) < 0.00005) current = target;
-    const u = clamp(current / FILM_END);
-    const pos = frameAt(u);
+    // Lenis already smooths wheel input; this ease glides the light between scroll steps, so the
+    // change reads as one continuous move. Scaled by frame time: same feel at 60 Hz and 120 Hz.
+    current += (target - current) * (1 - Math.pow(0.8, gsap.ticker.deltaRatio(60)));
+    if (Math.abs(target - current) < 0.00002) current = target;
+    const pos = frameAt(clamp(current));
     if (Math.round(pos) !== Math.round(posNow)) {
       posNow = pos;
       pump();
@@ -293,18 +339,20 @@ export function initHero(): void {
       if (draw(pos)) shown = pos;
       needsDraw = false;
     }
-    overlays(current, u);
+    overlays(clamp(current));
   };
 
   resize();
-  overlays(0, 0);
+  overlays(0);
   gsap.ticker.add(tick);
   window.addEventListener('resize', resize);
+  // The title strip settles once the fonts arrive; the house is framed above wherever it ends up.
+  new ResizeObserver(() => resize()).observe(title);
 
   // First frame before anything else, then the rest six at a time.
   fetchFrame(0)
     .then(() => {
-      gsap.to(intro0, { k: 1, duration: 0.9, delay: 0.15, ease: 'power2.out' });
+      gsap.to(intro0, { k: 1, duration: 1.4, delay: 0.1, ease: 'power1.inOut' });
     })
     .catch(() => (intro0.k = 1))
     .finally(() => {
@@ -326,7 +374,8 @@ export function initHero(): void {
     ScrollTrigger.create({
       trigger: pin,
       start: 'top top',
-      end: desktop ? '+=700%' : '+=520%',
+      // Short, like the reel: morning to night in about two screens of scroll.
+      end: desktop ? '+=220%' : '+=190%',
       pin: true,
       anticipatePin: 1,
       onUpdate: (self) => {

@@ -15,7 +15,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -24,22 +24,10 @@ body {
   overflow-x: clip;
   font-family: var(--font);
   font-size: var(--step-0);
-  line-height: 1.6;
+  line-height: 1.65;
   font-stretch: 100%;
-  color: var(--ink);
-  background-color: var(--film);
-  /* Drafting paper: minor and major grid in non-photo blue */
-  background-image:
-    linear-gradient(to right, rgb(157 187 227 / 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(157 187 227 / 0.45) 1px, transparent 1px),
-    linear-gradient(to right, rgb(157 187 227 / 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(157 187 227 / 0.22) 1px, transparent 1px);
-  background-size:
-    calc(var(--grid) * 4) calc(var(--grid) * 4),
-    calc(var(--grid) * 4) calc(var(--grid) * 4),
-    var(--grid) var(--grid),
-    var(--grid) var(--grid);
-  background-position: center top;
+  color: var(--text);
+  background-color: var(--bg);
   font-kerning: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -55,11 +43,25 @@ img {
   height: auto;
 }
 
+/* Liquid glass: a dark frosted panel over pictures. Solid where backdrop-filter isn't supported. */
+.glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-line);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   font-stretch: 112%;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -82,13 +84,18 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--cyanotype);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--cyanotype);
-  color: var(--film);
+  background: rgb(232 164 92 / 0.35);
+  color: var(--text);
+}
+
+/* Lightbox (PhotoSwipe): the site's night instead of pure black */
+.pswp {
+  --pswp-bg: var(--bg);
 }
 
 .visually-hidden {
@@ -106,8 +113,8 @@ a:hover {
   left: 8px;
   z-index: 100;
   padding: 8px 14px;
-  background: var(--ink);
-  color: var(--film);
+  background: var(--text);
+  color: var(--bg);
   transform: translateY(-200%);
 }
 

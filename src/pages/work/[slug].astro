@@ -204,7 +204,7 @@ const drawings = [
     grid-column: 1 / span 8;
     font-size: clamp(2.75rem, 7vw, 7rem);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     line-height: 0.92;
     letter-spacing: -0.035em;
   }
@@ -212,13 +212,13 @@ const drawings = [
   .p-summary {
     grid-column: 9 / -1;
     max-width: 36ch;
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .p-hero {
     position: relative;
     margin-bottom: 10px;
-    background: var(--concrete);
+    background: var(--surface);
   }
 
   .p-hero :global(.p-hero-img) {
@@ -284,15 +284,15 @@ const drawings = [
 
   .seg {
     display: inline-flex;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--line-strong);
   }
 
   .seg-btn {
     padding: 10px 18px;
-    background: var(--film);
+    background: var(--bg);
     border: 0;
-    border-right: 1.5px solid var(--ink);
-    color: var(--ink);
+    border-right: 1px solid var(--line-strong);
+    color: var(--text);
     font: inherit;
     font-size: var(--step--1);
     font-weight: 600;
@@ -304,12 +304,12 @@ const drawings = [
   }
 
   .seg-btn[aria-selected='true'] {
-    background: var(--ink);
-    color: var(--film);
+    background: var(--text);
+    color: var(--bg);
   }
 
   .seg-btn:hover:not([aria-selected='true']) {
-    background: var(--concrete);
+    background: var(--surface);
   }
 
   .seg-num {
@@ -320,8 +320,10 @@ const drawings = [
 
   .p-drawing-frame {
     grid-column: 1 / -1;
-    border: 1.5px solid var(--ink);
-    background: var(--film);
+    border: 1px solid var(--line-strong);
+    /* A light table: sketches, models and plans are prints on paper (and the Arun sketch is a
+       transparent PNG whose pencil lines would vanish on the night background). */
+    background: var(--sheet);
   }
 
   .panel {
@@ -370,7 +372,7 @@ const drawings = [
   /* Next project */
   .p-next {
     margin-top: clamp(96px, 12vw, 180px);
-    border-top: var(--rule) solid var(--ink);
+    border-top: var(--rule) solid var(--line-strong);
   }
 
   .p-next-link {
@@ -387,13 +389,13 @@ const drawings = [
 
   .p-next-label {
     font-size: var(--step--1);
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .p-next-title {
     font-size: clamp(2.25rem, 6vw, 5.5rem);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     line-height: 1;
     letter-spacing: -0.03em;
   }

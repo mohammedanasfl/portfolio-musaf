@@ -81,19 +81,19 @@ const projects = await getFeatured();
     grid-column: 1 / span 7;
     font-size: var(--step-5);
     font-stretch: 125%;
-    font-weight: 800;
+    font-weight: 650;
     letter-spacing: -0.03em;
   }
 
   .work-lede {
     grid-column: 8 / -1;
     max-width: 40ch;
-    color: var(--graphite);
+    color: var(--text-2);
   }
 
   .sheet {
     padding-inline: var(--margin);
-    background: var(--film);
+    background: var(--bg);
   }
 
   .sheet-marker {
@@ -111,7 +111,7 @@ const projects = await getFeatured();
     gap: 10px;
     max-width: var(--max);
     margin-inline: auto;
-    background: var(--film);
+    background: var(--bg);
     transform-origin: 50% 0;
   }
 
@@ -124,7 +124,7 @@ const projects = await getFeatured();
   .sheet-image {
     display: block;
     overflow: hidden;
-    background: var(--concrete);
+    background: var(--surface);
   }
 
   .sheet-image :global(img) {
@@ -142,7 +142,7 @@ const projects = await getFeatured();
   .sheet-shade {
     position: absolute;
     inset: 0;
-    background: var(--ink);
+    background: var(--shade); /* black: a lighter shade would brighten the covered sheet */
     opacity: 0;
     pointer-events: none;
   }
@@ -186,8 +186,8 @@ const projects = await getFeatured();
       bottom: clamp(12px, 2vw, 24px);
       max-width: 30ch;
       padding: 12px 14px;
-      background: var(--film);
-      border: 1.5px solid var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
       font-size: var(--step-0);
     }
 

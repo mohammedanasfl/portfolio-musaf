@@ -29,7 +29,7 @@ export function initContact(): void {
     build.fromTo(
       line,
       { '--w': 62, '--wg': 200, opacity: 0.35 },
-      { '--w': 125, '--wg': 800, opacity: 1, duration: 0.7, ease: 'power1.out' },
+      { '--w': 125, '--wg': 650, opacity: 1, duration: 0.7, ease: 'power1.out' },
       0.1 + i * 0.2,
     );
   });
