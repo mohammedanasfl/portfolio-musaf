@@ -5,8 +5,9 @@ import { join } from 'node:path';
 import SheetRule from './SheetRule.astro';
 import { site } from '../data/site';
 
-// The download button appears only after the compressed PDF is placed in public/.
-const hasPdf = existsSync(join(process.cwd(), 'public', site.portfolioPdf));
+// The download button appears only after the compressed PDF is placed in public/. Check the file
+// itself: site.portfolioPdf is the web address, which carries the base path on GitHub Pages.
+const hasPdf = existsSync(join(process.cwd(), 'public', 'portfolio.pdf'));
 ---
 
 <section id="contact" class="contact wrap" aria-labelledby="contact-title" data-contact>
