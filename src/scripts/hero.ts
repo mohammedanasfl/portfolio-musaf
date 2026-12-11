@@ -206,27 +206,17 @@ export function initHero(): void {
   let place = { s: 1, x: 0, y: 0 };
 
   /**
-   * Where the frame goes, in CSS pixels of a W x H canvas.
-   * Wide screens: a cover fit, a little above centre (the text sits over the foot).
-   * Upright screens: fit the house into the open picture between the nav and the title, centred
-   * on the house itself (it stands right of the frame's middle, so a centred crop cut its right
-   * side). The frame always spans the width; if it ends above the canvas foot, the strip under
-   * the title is filled with its mirror image (see paint), which the title's glass hides.
+   * Where the frame goes, in CSS pixels of a W x H canvas: always a full-screen cover fit.
+   * Wide screens sit it a little above centre (the text is over the foot). Upright screens centre
+   * it on the house itself (it stands right of the frame's middle, so a centred crop cut its right
+   * side), with the house in the upper part of the screen, above the text laid over the foot.
    */
   const frameBox = (W: number, H: number) => {
-    const cover = Math.max(W / SW, H / SH);
-    if (W >= H) return { s: cover, x: (W - SW * cover) / 2, y: (H - SH * cover) * 0.45 };
+    const s = Math.max(W / SW, H / SH);
+    if (W >= H) return { s, x: (W - SW * s) / 2, y: (H - SH * s) * 0.45 };
     const [x0, y0, x1, y1] = HERO_SUBJECT;
-    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
-    const top = navH;
-    const bottom = Math.min(H, title.getBoundingClientRect().top - canvas.getBoundingClientRect().top);
-    const free = Math.max(H * 0.3, bottom - top);
-    // The house fills about 86% of the width, with air above and below it in the open picture …
-    let s = Math.min((0.86 * W) / ((x1 - x0) * SW), (0.8 * free) / ((y1 - y0) * SH));
-    // … but the frame must span the width and reach well under the title, and never zoom far.
-    s = clamp(s, Math.max(W / SW, (bottom + 40) / SH), cover * 1.3);
     const x = clamp(W / 2 - ((x0 + x1) / 2) * SW * s, W - SW * s, 0);
-    const y = clamp(top + free * 0.5 - ((y0 + y1) / 2) * SH * s, bottom + 40 - SH * s, 0);
+    const y = clamp(H * 0.4 - ((y0 + y1) / 2) * SH * s, H - SH * s, 0);
     return { s, x, y };
   };
 
@@ -288,12 +278,11 @@ export function initHero(): void {
   };
 
   // ---------- Overlays ----------
-  // His name rises once, as the first frame arrives (on phones its glass strip fills in behind it),
+  // His name rises once, as the first frame arrives 
   // then stays as the headline while the light changes.
   const intro = gsap
     .timeline({ paused: true, defaults: { ease: 'none' } })
     .set(title, { visibility: 'visible' }, 0.001)
-    .fromTo(title, { '--card': 0 }, { '--card': 1, duration: 0.3 }, 0)
     .fromTo(kicker, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' }, 0.05)
     .fromTo(nameLines, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: 'power3.out' }, 0.1)
     .fromTo(clock, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.5)
@@ -346,8 +335,6 @@ export function initHero(): void {
   overlays(0);
   gsap.ticker.add(tick);
   window.addEventListener('resize', resize);
-  // The title strip settles once the fonts arrive; the house is framed above wherever it ends up.
-  new ResizeObserver(() => resize()).observe(title);
 
   // First frame before anything else, then the rest six at a time.
   fetchFrame(0)

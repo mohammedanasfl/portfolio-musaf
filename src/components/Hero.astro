@@ -360,12 +360,22 @@ const description = rest.join('. ');
 
   /*
    * ---------- Phones held upright ----------
-   * The 9:16 film fills the screen; his name and details sit in a glass strip across the foot
-   * (the user's "option A"), which fills in as the first frame arrives (--card, 0 to 1).
+   * The 9:16 film fills the screen, and his name and details sit straight on it at the foot.
    */
   @media (max-width: 767px) and (orientation: portrait) {
+    /* The film fills the screen; his name and details sit straight on it, over a deeper dusk at
+       the foot so they read on the bright morning frames. */
     :global(html[data-motion='full']) .hero-film::after {
-      display: none;
+      height: 62%;
+      background: linear-gradient(
+        to top,
+        rgb(9 12 17 / 0.92),
+        rgb(9 12 17 / 0.72) 38%,
+        rgb(9 12 17 / 0.3) 68%,
+        transparent
+      );
+      -webkit-mask-image: none;
+      mask-image: none;
     }
 
     :global(html[data-motion='full']) .hero-title {
@@ -377,11 +387,7 @@ const description = rest.join('. ');
         'name name'
         'meta meta';
       align-items: center;
-      padding: 16px var(--margin) calc(16px + env(safe-area-inset-bottom, 0px));
-      background: rgb(21 26 33 / calc(0.7 * var(--card, 1)));
-      border-top: 1px solid rgb(236 230 218 / calc(0.14 * var(--card, 1)));
-      -webkit-backdrop-filter: blur(calc(20px * var(--card, 1))) saturate(140%);
-      backdrop-filter: blur(calc(20px * var(--card, 1))) saturate(140%);
+      padding: 0 var(--margin) calc(20px + env(safe-area-inset-bottom, 0px));
     }
 
     :global(html[data-motion='full']) .hero-kicker {
@@ -426,6 +432,23 @@ const description = rest.join('. ');
 
     .meta-link {
       padding: 11px 18px;
+    }
+  }
+
+  /* Short phones (iPhone SE): tighter type, so the text stays below the house. */
+  @media (max-width: 767px) and (orientation: portrait) and (max-height: 720px) {
+    .hero-name {
+      font-size: 2.35rem;
+    }
+
+    :global(html[data-motion='full']) .hero-kicker,
+    :global(html[data-motion='full']) .hero-clock {
+      margin-bottom: 6px;
+    }
+
+    :global(html[data-motion='full']) .hero-meta {
+      margin-top: 8px;
+      padding-top: 8px;
     }
   }
 
